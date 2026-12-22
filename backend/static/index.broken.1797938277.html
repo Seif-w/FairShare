@@ -1,0 +1,742 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FairShare</title>
+<style>
+:root{--bg:#F1F3F8;--c:#fff;--ink:#14213A;--mut:#5B6678;--ln:#DDE2EC;--soft:#E8ECFA;--pri:#3047F0;--pi:#fff;--ok:#16895F;--w:#B77900;--cr:#C93C34;--e:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1424;--c:#172036;--ink:#E8ECF6;--mut:#9AA6BD;--ln:#27324D;--soft:#222E4D;--pri:#8A97FF;--pi:#0E1424;--ok:#4CC596;--w:#E8B93C;--cr:#F27A72}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}[hidden]{display:none!important}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{margin:0;font-size:1.3rem}h2{font-size:1rem;margin:20px 0 8px}.m{color:var(--mut)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--ln);background:var(--c);border-radius:10px;padding:7px 13px;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s}button:active{transform:scale(.94)}button:hover{background:var(--soft)}
+.p{background:var(--pri);color:var(--pi);border:0;font-weight:600}.p:hover{background:var(--pri);opacity:.9}
+input,select{border:1px solid var(--ln);background:var(--c);border-radius:10px;padding:8px 10px}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:16px;padding:16px}.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+nav{position:relative;display:inline-flex;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}nav button{border:0;background:none;position:relative;z-index:1}nav .ind{position:absolute;top:4px;bottom:4px;background:var(--c);border-radius:9px;box-shadow:0 1px 3px #0003;transition:transform .45s var(--e),width .45s var(--e)}
+.row{display:grid;grid-template-columns:70px 1fr 56px 50px;gap:10px;align-items:center;padding:8px 0}.bar{position:relative;height:10px;background:var(--soft);border-radius:5px}.bar i{display:block;height:100%;border-radius:5px;background:currentColor;transition:width .9s var(--e)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.ok{color:var(--ok)}.warning{color:var(--w)}.critical{color:var(--cr)}.held{color:var(--mut)}.n{font-weight:700;font-size:1.2rem;text-align:right}em{font-style:normal;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:10px;overflow-x:auto}.col{background:var(--soft);border-radius:14px;padding:10px;min-height:120px}.col h3{margin:0 0 8px;font-size:.78rem;color:var(--mut)}
+.t{background:var(--c);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:8px;font-size:.86rem;animation:in .4s var(--e)}.t b{display:block}.t button{margin:6px 4px 0 0;padding:4px 9px;font-size:.8rem}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.sg{border-left:4px solid var(--cr);animation:in .5s var(--e)}.log div{padding:5px 0;border-bottom:1px solid var(--ln);animation:in .35s var(--e)}.log b{color:var(--pri)}.bad{color:var(--w)}
+#toast.bad{background:var(--c);color:var(--ink);border:2px solid var(--w)}#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:.35s var(--e);pointer-events:none;max-width:90vw;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
+#notes{position:absolute;right:20px;top:60px;width:320px;max-height:60vh;overflow:auto;z-index:5;box-shadow:0 12px 30px #0004}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+#fs-auth-card{max-width:420px;margin:60px auto;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border:1px solid #e3e3f5;border-radius:20px;box-shadow:0 20px 50px rgba(30,30,90,.10);padding:28px 26px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:transform .25s ease,box-shadow .25s ease}
+#fs-auth-card:hover{transform:translateY(-2px);box-shadow:0 26px 60px rgba(30,30,90,.14)}
+#fs-auth-card h1{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+#fs-auth-card .fs-sub{color:#6b6b8a;font-size:14px;margin:0 0 18px}
+.fs-auth-tabs{display:flex;gap:6px;background:#f1f1fb;border-radius:12px;padding:4px;margin-bottom:16px}
+.fs-auth-tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 10px;font-weight:600;color:#555;cursor:pointer;transition:all .2s ease}
+.fs-auth-tabs button.on{background:#fff;color:#3434c9;box-shadow:0 4px 14px rgba(52,52,201,.15)}
+.fs-field{margin-bottom:12px}
+.fs-field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#333}
+.fs-field input,.fs-field select{width:100%;box-sizing:border-box;border:1px solid #d7d7e6;border-radius:11px;padding:11px 12px;font:inherit;background:#fbfbff;transition:border-color .2s,box-shadow .2s}
+.fs-field input:focus,.fs-field select:focus{outline:none;border-color:#5b5bd6;box-shadow:0 0 0 3px rgba(91,91,214,.15)}
+.fs-primary-btn{width:100%;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#3434c9,#6a5cff);cursor:pointer;transition:transform .18s,box-shadow .18s}
+.fs-primary-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(52,52,201,.3)}
+.fs-primary-btn:active{transform:scale(.98)}
+.fs-note{font-size:12px;color:#777;margin-top:12px;line-height:1.5}
+.fs-backdrop{position:fixed;inset:0;background:rgba(20,20,40,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;backdrop-filter:blur(4px);animation:fsFade .2s ease}
+@keyframes fsFade{from{opacity:0}to{opacity:1}}
+.fs-modal{background:#fff;border-radius:18px;width:min(480px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.28);animation:fsPop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.fs-head{padding:18px 20px 8px;display:flex;justify-content:space-between;align-items:center}
+.fs-head h2{margin:0;font-size:20px}
+.fs-x{border:0;background:#f3f3fb;width:32px;height:32px;border-radius:9px;font-size:20px;line-height:1;cursor:pointer;color:#555}
+.fs-body{padding:8px 20px 16px}
+.fs-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px;border-top:1px solid #eee}
+.fs-btn{border:1px solid #d7d7e6;background:#fff;border-radius:11px;padding:10px 14px;font:inherit;cursor:pointer}
+.fs-btn.primary{background:linear-gradient(135deg,#3434c9,#6a5cff);color:#fff;border-color:transparent}
+.fs-err{background:#fff0f0;color:#9b1c1c;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
+.fs-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f1f3d;color:#fff;padding:11px 18px;border-radius:99px;z-index:10000;font-size:14px;animation:fsToast .25s ease}
+@keyframes fsToast{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+
+
+<style>
+.fs-auth-tabs{position:relative;display:flex;gap:0;background:#f1f1fb;border-radius:14px;padding:4px;margin-bottom:18px;overflow:hidden}
+.fs-auth-tabs button{position:relative;z-index:2;flex:1;border:0;background:transparent;border-radius:10px;padding:10px 12px;font-weight:700;color:#666;cursor:pointer;transition:color .25s ease}
+.fs-auth-tabs button.on{color:#3434c9}
+.fs-auth-pill{position:absolute;z-index:1;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(52,52,201,.18);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.fs-auth-pill.right{transform:translateX(100%)}
+.fs-auth-pane{animation:fsPane .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsPane{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+.fs-auth-pane.back{animation:fsPaneBack .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsPaneBack{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+</style>
+
+
+<style>
+.fs-auth-tabs{position:relative;display:flex;background:#f1f1fb;border-radius:14px;padding:4px;margin-bottom:18px;overflow:hidden}
+.fs-auth-tabs button{position:relative;z-index:2;flex:1;border:0;background:transparent;border-radius:10px;padding:10px 12px;font-weight:700;color:#666;cursor:pointer;transition:color .3s ease}
+.fs-auth-tabs button.on{color:#3434c9}
+.fs-auth-pill{position:absolute;z-index:1;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(52,52,201,.18);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.fs-auth-pill.right{transform:translateX(100%)}
+.fs-auth-stack{position:relative;overflow:hidden}
+.fs-auth-pane{transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform}
+.fs-auth-pane.hidden{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(28px)}
+.fs-auth-pane.left.hidden{transform:translateX(-28px)}
+</style>
+
+</head><body>
+<div id="fs-auth-card"></div>
+<main>
+<section id="login" class="card" style="max-width:440px;margin:8vh auto">
+<h1>FairShare</h1><p class="m">Who really did the work in a student team.</p>
+<p><input id="em" placeholder="email" style="width:100%"></p><p><input id="pw" type="password" placeholder="password" style="width:100%"></p>
+<p><button class="p" data-a="login">Sign in</button> <button type="button" onclick="fsShowSignup()">Sign up</button></p><p id="lerr" class="bad" role="alert"></p>
+<p class="m">Demo accounts (after running seed_demo.py), password <b>Demo1234</b>:</p>
+<div id="demo"></div></section>
+<section id="app" hidden>
+<div class="top"><h1>FairShare</h1><div><select id="proj"></select> <button data-a="newp" id="newp" hidden>+ Project</button> <button data-a="bell">🔔 <span id="cnt">0</span></button> <span id="who" class="m"></span> <button data-a="out">Sign out</button></div></div>
+<div id="notes" class="card" hidden></div>
+<nav id="nav"><span class="ind"></span><button data-a="tab:Overview">Overview</button><button data-a="tab:Tasks">Tasks</button><button data-a="tab:Team">Team</button><button data-a="tab:Story">Story</button></nav>
+<div id="view"></div></section></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let U,TK,P,tab='Overview',ME,PREV={},ST=null,SL=[];const A='/api/v1',sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function expired(){TK=U=null;localStorage.removeItem('fs_token');$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent='Your session has ended. Please sign in again.'}
+async function api(m,p,b,t=TK){let r;try{r=await fetch(A+p,{method:m,headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined})}catch(e){throw new Error("We can't reach the server right now. Check that it is running, then try again.")}
+const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&t&&!p.startsWith('/auth')){expired();throw new Error('Your session has ended. Please sign in again.')}
+throw new Error(r.status>=500?'Something went wrong on our side. Please try again in a moment.':typeof j.detail==='string'?j.detail:'Something in that request is not right. Please check it and try again.')}return j}
+function fsAuthTab(t){
+  var lf=document.getElementById('login-form'), sf=document.getElementById('signup-form');
+  var lt=document.getElementById('login-tab'), st=document.getElementById('signup-tab');
+  if(!lf||!sf) return;
+  lf.hidden = t!=='login'; sf.hidden = t!=='signup';
+  if(lt) lt.className = t==='login'?'p':'';
+  if(st) st.className = t==='signup'?'p':'';
+}
+async function fsSignup(){
+  var name=document.getElementById('su-name').value.trim();
+  var email=document.getElementById('su-em').value.trim().toLowerCase();
+  var pw=document.getElementById('su-pw').value;
+  var kind=document.getElementById('su-kind').value;
+  if(!name){toast('Please write your full name');return;}
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){toast('Please write a valid email');return;}
+  if(pw.length<8){toast('Password must be at least 8 characters');return;}
+  try{
+    var r=await api('POST','/auth/register',{name:name,email:email,password:pw,kind:kind},null);
+    if(r && r.access_token){
+      localStorage.setItem('fs_token',r.access_token);
+      location.reload();
+    } else { toast('Account created. Please sign in.'); fsAuthTab('login'); document.getElementById('em').value=email; }
+  }catch(e){ toast(e.message||'Could not create the account'); }
+}
+function toast(t,bad){const e=$('#toast');e.textContent=(bad?'⚠️ ':'✓ ')+t;e.classList.toggle('bad',!!bad);e.classList.add('on');clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove('on'),bad?5200:3200)}
+$('#demo').innerHTML=['supervisor','ahmed','sara','mona','omar'].map(n=>`<button data-a="demo:${n}">${n}</button> `).join('');
+async function login(email,pw){const r=await api('POST','/auth/login',{email,password:pw},null);TK=r.access_token;localStorage.setItem('fs_token',TK);localStorage.setItem('fs_token',TK);U=await api('GET','/me');$('#login').hidden=true; var _ac=document.querySelector('#fs-auth-card'); if(_ac) _ac.style.display='none';$('#app').hidden=false;$('#who').textContent=U.name+' ('+U.kind+')';$('#newp').hidden=U.kind!=='supervisor';await projects();}
+async function doLogin(em,pw,demo){const e=$('#lerr');e.textContent='';em=(em||'').trim();
+if(!em||!pw){e.textContent='Please enter your email and your password.';return}
+if(!em.includes('@')){e.textContent="That doesn't look like an email address. It should look like name@university.edu.";return}
+try{await login(em,pw)}catch(x){e.textContent=x.message+(demo?' If the demo accounts are not loaded yet, run seed_demo.py first.':'')}}
+async function projects(keep){const ps=await api('GET','/projects');$('#proj').innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('');P=keep||(ps.length?ps[ps.length-1].id:null);if(P)$('#proj').value=P;setTab(tab)}
+$('#proj').onchange=e=>{P=+e.target.value;PREV={};if(!TK)TK=localStorage.getItem('fs_token')||null;draw()};
+function setTab(t){tab=t;const b=[...document.querySelectorAll('#nav button')].find(x=>x.dataset.a==='tab:'+t),i=$('#nav .ind');i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`;draw()}
+async function draw(){
+  var _fsv=document.querySelector('#view');
+  if(_fsv && !P && U && U.kind==='student'){
+    _fsv.innerHTML=`<div class="card"><h2>No group yet</h2><p class="m">You are not in a team yet.</p><button class="p" id="fs-create-group">Create a group</button></div>`;
+    var b=document.querySelector('#fs-create-group');
+    if(b) b.onclick=async()=>{
+      const title=prompt('Group name'); if(!title) return;
+      try{ await api('POST','/projects',{title,leader_email:U.email,start_date:new Date().toISOString().slice(0,10),deadline:new Date(Date.now()+9e7*100).toISOString().slice(0,10),min_task_count:5}); toast('Group created'); if(typeof projects==='function') await projects(); if(typeof draw==='function') await draw(); }catch(e){ toast(e.message||'Could not create group'); }
+    };
+    return;
+  }
+  // original draw body follows
+  try{
+    var v=document.querySelector('#view');
+    if(!v) return;
+    if(tab==='Group'){ v.innerHTML=await groupWork(); return; }
+    if(tab==='Overview'){ v.innerHTML=await overview(); return; }
+    if(tab==='Tasks'){ v.innerHTML=await tsk(); return; }
+    if(tab==='Team'){ v.innerHTML=await team(); return; }
+    if(tab==='Story'){ v.innerHTML=await story(); return; }
+  }catch(e){ toast(e.message||'Could not load the page'); }
+}
+async function ovr(){const f=await api('GET',`/projects/${P}/fairness`);let h='<div class="card">'+(f.held?`<p class="m">Not enough tasks yet. Alerts stay on hold until there are enough, so one task can't cause a false alarm.</p>`:'')+'<p class="m">Bar = actual share, line = fair share</p>';
+h+=f.shares.map(s=>`<div class="row"><b>${esc(s.name)}</b><div class="bar ${s.level}"><i style="width:${s.actual_share}%"></i><u style="left:${s.fair_share}%"></u></div><span class="n ${s.level}" data-k="${esc(s.name)}" data-v="${s.actual_share}">0</span><em class="${s.level}">${s.gap>0?'+':''}${s.gap}</em></div>`).join('')+'</div>';
+if(f.suggestion){const s=f.suggestion,nm=i=>esc(f.shares.find(x=>x.member_id===i).name);h+=`<h2>Rebalance suggestion</h2><div class="card sg">Move <b>${esc(s.task_title)}</b> from ${nm(s.from_member)} to ${nm(s.to_member)}. ${ME&&ME.role==='leader'?`<p><button class="p" data-a="acc:${s.id}">Accept</button> <button data-a="rej:${s.id}">Reject</button></p>`:'<span class="m">The leader decides.</span>'}</div>`}
+h+='<h2>Open alerts</h2><div class="card">'+(f.open_alerts.map(a=>`<div class="${a.level}"><b>${a.level}</b> ${esc(f.shares.find(x=>x.member_id===a.member_id).name)} ${a.gap>0?'+':''}${a.gap} points</div>`).join('')||'<span class="m">None</span>')+'</div>';return h}
+function tween(){document.querySelectorAll('.n').forEach(e=>{const to=+e.dataset.v,from=PREV[e.dataset.k]??0,t0=performance.now();PREV[e.dataset.k]=to;(function f(t){const k=Math.min(1,(t-t0)/800),v=from+(to-from)*(1-Math.pow(1-k,3));e.textContent=v.toFixed(1)+'%';if(k<1)requestAnimationFrame(f)})(t0)})}
+async function tsk(){const [ts,tm]=await Promise.all([api('GET',`/projects/${P}/tasks`),api('GET',`/projects/${P}/team`)]);const nm=i=>esc(tm.members.find(m=>m.id===i)?.name);
+const C=[['proposed','Proposed'],['planned','Planned'],['in_progress','In progress'],['in_review','In review'],['done','Done']];
+return'<div class="cols">'+C.map(([k,l])=>`<div class="col"><h3>${l}</h3>`+ts.filter(t=>t.status===k).map(t=>{const mine=ME&&ME.id===t.assignee_id,rev=ME&&ME.id===t.reviewer_id;let b='';
+if(k==='proposed'&&ME&&!t.confirmed_by.includes(ME.id))b+=`<button data-a="confirm:${t.id}">Confirm</button>`;
+if(k==='planned'&&mine)b+=`<button data-a="start:${t.id}">Start</button>`;
+if(k==='in_progress'&&mine)b+=`<button data-a="log:${t.id}">Log work</button><button class="p" data-a="submit:${t.id}">Submit</button>`;
+if(k==='in_review'&&rev)b+=`<button class="p" data-a="appr:${t.id}">Approve</button><button data-a="rejt:${t.id}">Reject</button>`;
+return`<div class="t" data-tid="${t.id}"><b>${esc(t.title)} · ${t.weight} pts</b>${nm(t.assignee_id)} → reviewer ${nm(t.reviewer_id)}${k==='proposed'?`<br><span class="m">${t.confirmed_by.length}/${t.confirmations_needed} confirmed</span>`:''}<br>${b}</div>`}).join('')+'</div>').join('')+'</div>'}
+async function team(){return await fsTeam();}
+async function groupWork(){return await fsGroupWork();}
+async function bell(){try{const n=await api('GET','/notifications');$('#cnt').textContent=n.filter(x=>!x.read).length;$('#notes').innerHTML=n.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--ln)${x.read?';opacity:.55':''}">${esc(x.message)}</div>`).join('')||'<span class="m">Nothing yet</span>';$('#notes').n=n}catch(e){}}
+async function run(f,ok){try{await f();if(ok)toast(ok)}catch(e){toast(e.message,1)}draw()}
+const AC={login:()=>doLogin($('#em').value,$('#pw').value),out:()=>{localStorage.removeItem('fs_token');TK=null;U=null;P=null;var a=document.querySelector('#app');if(a)a.hidden=true;var l=document.querySelector('#login');if(l)l.hidden=false;var ac=document.querySelector('#fs-auth-card');if(ac)ac.style.display='';},newp:()=>openProjectDialog(),
+bell:async()=>{const n=$('#notes');n.hidden=!n.hidden;if(!n.hidden)for(const x of n.n||[])if(!x.read)await api('POST',`/notifications/${x.id}/read`).catch(()=>0);},
+tab:t=>setTab(t),demo:n=>doLogin(n+'@demo.edu','Demo1234',1),
+acc:i=>run(()=>api('POST',`/rebalance/${i}/accept`),'Rebalance accepted: shares recalculated'),rej:i=>run(()=>api('POST',`/rebalance/${i}/reject`),'Suggestion rejected'),
+confirm:i=>run(()=>api('POST',`/tasks/${i}/confirm`),'Confirmed'),start:i=>run(()=>api('POST',`/tasks/${i}/start`),'Started: weight is now locked'),
+submit:i=>run(()=>api('POST',`/tasks/${i}/submit`),'Submitted for review'),appr:i=>run(()=>api('POST',`/tasks/${i}/review`,{decision:'approved'}),'Approved: counts as Done'),
+rejt:i=>openRejectDialog(i),
+log:i=>openWorkLog(i,''),
+story:()=>runScene(),all:async()=>{while(!ST||ST.n<SC.length){await runScene();await sleep(1200)}},as:n=>run(async()=>{TK=ST.tk[n];U=await api('GET','/me');$('#who').textContent=U.name+' ('+U.kind+')'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,...r]=b.dataset.a.split(':');AC[a]?.(r.join(':'))});
+// ---- Story presenter: real API calls, as the right person, every sequence ----
+const PW='Demo1234',N=['Ahmed','Sara','Mona','Omar'];
+function L(who,txt,bad){SL.push(`<div><b>${esc(who)}</b> ${esc(txt)}${bad?`<br><span class="bad">🛑 The system says no: ${esc(bad)}</span>`:''}</div>`);if(tab==='Story'){const l=$('#view').querySelector('.log');if(l)l.innerHTML=SL.join('')}}
+async function X(who,txt,f,expectBlock){try{const r=await f();L(who,txt);return r}catch(e){if(!expectBlock){if(ST)ST._failed=true;L(who,txt,e.message);throw e}L(who,txt,e.message)}}
+const T=(n,m,p,b)=>api(m,p,b,ST.tk[n]);
+const SC=[['1. Set up the project and team',async()=>{const s=Date.now()%1e6;ST={n:0,s,tk:{},m:{},t:{}};
+ for(const n of ['Supervisor',...N]){const r=await api('POST','/auth/register',{name:n,email:`${n.toLowerCase()}${s}@demo.edu`,password:PW,kind:n==='Supervisor'?'supervisor':'student'},null);ST.tk[n]=r.access_token}
+ L('Supervisor','creates the project and the team (everyone has 10 h/week)');const p=await T('Supervisor','POST','/projects',{title:'Story demo '+s,start_date:'2026-09-01',deadline:'2027-06-01',min_task_count:5});ST.pid=p.id;
+ for(const n of N)ST.m[n]=(await T('Supervisor','POST',`/projects/${p.id}/team/members`,{email:`${n.toLowerCase()}${s}@demo.edu`,role:n==='Ahmed'?'leader':'member',capacity:10})).id;
+ L('Supervisor','Ahmed is the leader; Sara, Mona and Omar are members');await view('Ahmed','Team')}],
+['2. Plan weighted tasks, team confirms, alert fires on day 1',async()=>{
+ for(const[t,w,a,r]of[['Research',12,'Ahmed','Sara'],['Backend',33,'Ahmed','Sara'],['Interface',30,'Sara'],['Testing',15,'Mona'],['Report',10,'Omar']]){
+  const k=await T('Ahmed','POST',`/projects/${ST.pid}/tasks`,{title:t,weight:w,assignee_id:ST.m[a],...(r?{reviewer_id:ST.m[r]}:{})});ST.t[t]=k.id;L('Ahmed',`proposes "${t}" (${w} points) for ${a}`);
+  for(const n of['Sara','Mona','Omar'])await T(n,'POST',`/tasks/${k.id}/confirm`)}
+ L('Team','more than half confirmed each task: all Planned. Nothing is finished yet, but Ahmed holds 45% against a fair 25%');await view('Ahmed','Overview')}],
+['3. Accept the rebalance suggestion',async()=>{const f=await T('Ahmed','GET',`/projects/${ST.pid}/fairness`);L('Engine',`suggests moving "${f.suggestion.task_title}" from Ahmed to Omar`);
+ await X('Ahmed','accepts the suggestion: task reassigned, change logged, shares recalculated',()=>T('Ahmed','POST',`/rebalance/${f.suggestion.id}/accept`));await view('Ahmed','Overview')}],
+['4. Work, evidence and review (rules enforced)',async()=>{const i=ST.t.Interface,d={date:'2026-10-01',description:'built the screens',hours:3};
+ await T('Sara','POST',`/tasks/${i}/start`);L('Sara','starts Interface: its weight is now locked');await T('Sara','POST',`/tasks/${i}/work-logs`,d);
+ await X('Sara','tries to submit without any evidence',()=>T('Sara','POST',`/tasks/${i}/submit`),1);
+ await T('Sara','POST',`/tasks/${i}/work-logs`,{...d,evidence_type:'link',evidence_ref:'https://example.com/screens'});await X('Sara','adds a link as evidence and submits',()=>T('Sara','POST',`/tasks/${i}/submit`));
+ await X('Sara','tries to approve her own work',()=>T('Sara','POST',`/tasks/${i}/review`,{decision:'approved'}),1);
+ await X('Ahmed','rejects it: "add the empty states"',()=>T('Ahmed','POST',`/tasks/${i}/review`,{decision:'rejected',comment:'add the empty states'}));
+ await T('Sara','POST',`/tasks/${i}/submit`);await X('Ahmed','approves the resubmission: now it counts as Done',()=>T('Ahmed','POST',`/tasks/${i}/review`,{decision:'approved'}));await view('Sara','Tasks')}],
+['5. Weight is locked once work starts',async()=>{const k=ST.t.Testing;const before=await T('Ahmed','GET',`/projects/${ST.pid}/tasks`);const task=before.find(x=>x.id===k);
+ await X('Ahmed','tries to raise its weight directly',()=>T('Ahmed','PATCH',`/tasks/${k}`,{weight:25}));
+ const c=await T('Ahmed','POST',`/tasks/${k}/change-requests`,{field:'weight',new_value:25});
+ for(const n of['Sara','Mona','Omar'])await X(n,'confirms the change',()=>T(n,'POST',`/tasks/${k}/change-requests/${c.id}/confirm`));
+ L('Team','change confirmed: weight raised, still at or under 100 points');await view('Ahmed','Tasks')}],
+];
+
+</script>
+
+<scrip<script>
+document.addEventListener('click', e=>{
+    const c = e.target.closest('[data-expand]');
+    if(c) c.classList.toggle('open');
+  });
+
+  // 05 Magnetic buttons
+  document.addEventListener('pointermove', e=>{
+    $$('.fs-magnetic').forEach(b=>{
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width/2);
+      const dy = e.clientY - (r.top + r.height/2);
+      const d = Math.hypot(dx,dy);
+      if(d < 90){
+        b.style.transform = `translate(${dx*0.18}px,${dy*0.18}px)`;
+      } else {
+        b.style.transform = '';
+      }
+    });
+  });
+
+  // 06 Mouse spotlight
+  const spot = document.createElement('div');
+  spot.className='fs-spot';
+  document.body.appendChild(spot);
+  document.addEventListener('pointermove', e=>{
+    spot.style.left = e.clientX+'px';
+    spot.style.top = e.clientY+'px';
+  });
+
+  // 07 Icon morphing
+  document.addEventListener('click', e=>{
+    const i = e.target.closest('.fs-icon');
+    if(i){
+      i.style.transform = 'rotate(180deg) scale(1.2)';
+      setTimeout(()=>i.style.transform='', 420);
+    }
+  });
+
+  // 09 Slide direction on tab view change
+  const origSetTab = window.setTab;
+  if(origSetTab){
+    window.setTab = function(t){
+      origSetTab(t);
+      const v = $('#view');
+      if(v){v.classList.remove('fs-slide'); void v.offsetWidth; v.classList.add('fs-slide');}
+    };
+  }
+
+  // 03 Number counter
+  window.fsCount = function(el, to, ms=700){
+    if(!el) return;
+    const from = parseFloat(el.dataset.v||'0');
+    const start = performance.now();
+    const fmt = n => (Math.round(n*10)/10).toString();
+    function step(t){
+      const k = Math.min(1,(t-start)/ms);
+      const e = 1 - Math.pow(1-k,3);
+      el.textContent = fmt(from + (to-from)*e);
+      if(k<1) requestAnimationFrame(step); else el.dataset.v = to;
+    }
+    requestAnimationFrame(step);
+  };
+
+  // 12 Interruptible animation helper
+  window.fsAnim = function(el, cls, ms=500){
+    if(!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    clearTimeout(el._fsT); el._fsT = setTimeout(()=>el.classList.remove(cls), ms);
+  };
+
+  // 13 Animated undo: wrap fetch-like actions
+  window.fsUndo = function(message, undoFn){
+    const bar = document.createElement('div');
+    bar.className='fs-undo-bar';
+    bar.innerHTML=`<span>${message}</span><button>Undo</button>`;
+    bar.querySelector('button').onclick = async ()=>{
+      try{ await undoFn(); bar.remove(); toast('Undone'); if(window.refresh) await window.refresh(); }
+      catch(e){ toast(e.message||'Could not undo'); }
+    };
+    document.body.appendChild(bar);
+    requestAnimationFrame(()=>bar.classList.add('show'));
+    setTimeout(()=>{bar.classList.remove('show'); setTimeout(()=>bar.remove(),350);}, 6000);
+  };
+
+  // ===== Team management UI =====
+  window.fsTeam = async function(){
+    const [t, me] = await Promise.all([api('GET',`/projects/${P}/team`), api('GET','/me')]);
+    const isLeader = t.members.some(m=>m.id===me.id && m.role==='leader');
+    const pending = (t.members||[]).filter(m=>m.status==='invited');
+    const rows = t.members.map(m=>{
+      const badge = `<span class="fs-badge ${m.role==='leader'?'leader':'member'}">${m.role}</span>`;
+      let actions = '';
+      if(m.id===me.id && m.status==='invited'){ actions += `<button class="p" data-fs-accept="${P}">Accept</button><button data-fs-decline="${P}">Decline</button>`; }
+      if(isLeader && m.id!==me.id && m.role!=='leader'){
+        actions += `<button class="p" data-fs-coleader="${m.id}">Make leader</button>`;
+        actions += `<button data-fs-remove="${m.id}">Remove</button>`;
+      }
+      if(m.id===me.id && m.role==='leader'){
+        actions += `<span class="m">You are the leader</span>`;
+      }
+      return `<div class="fs-team-row"><b>${esc(m.name)}</b>${badge}<span class="m">${m.capacity} h/wk</span><span style="flex:1"></span>${actions}</div>`;
+    }).join('');
+    const canLeave = t.members.filter(m=>m.role==='leader').length>1 || !isLeader;
+    return `<div class="card"><h3>Team <span class="m">${t.members.length} people</span></h3>${rows}
+      <div class="fs-team-row"><span style="flex:1"></span>
+      ${canLeave?`<button data-fs-leave="1">Leave team</button>`:''}
+      </div></div>`;
+  };
+
+  // ===== Group work view =====
+  window.fsGroupWork = async function(){
+    const [tasks, team, fair] = await Promise.all([
+      api('GET',`/projects/${P}/tasks`),
+      api('GET',`/projects/${P}/team`),
+      api('GET',`/projects/${P}/fairness`)
+    ]);
+    const byId = Object.fromEntries(team.members.map(m=>[m.id,m]));
+    const shares = Object.fromEntries((fair.shares||[]).map(s=>[s.member_id,s]));
+    const cards = team.members.map(m=>{
+      const mine = tasks.filter(t=>t.assignee_id===m.id);
+      const sh = shares[m.id] || {share:0, gap:0};
+      const gapCls = Math.abs(sh.gap)>=20?'bad':Math.abs(sh.gap)>=10?'warn':'ok';
+      return `<div class="fs-person" data-expand>
+        <h4>${esc(m.name)} ${m.role==='leader'?'<span class="fs-badge leader">leader</span>':''}</h4>
+        <div class="m">${mine.length} task${mine.length===1?'':'s'} · share ${(sh.share*100).toFixed(1)}%</div>
+        <div class="fs-bar"><i style="width:${Math.min(100,sh.share*100)}%"></i></div>
+        <div class="fs-gap ${gapCls}">gap ${sh.gap>=0?'+':''}${(sh.gap*100).toFixed(1)} pts</div>
+        <div class="fs-expand"><div style="margin-top:8px">${mine.map(t=>`<div class="row" style="grid-template-columns:1fr auto"><span>${esc(t.title)}</span><span class="m">${t.status}</span></div>`).join('')||'<span class="m">No tasks yet</span>'}</div></div>
+      </div>`;
+    }).join('');
+    return `<div class="card"><h3>Group work <span class="m">everyone at a glance</span></h3><div class="fs-group">${cards}</div></div>`;
+  };
+
+  // ===== Wire actions =====
+  document.addEventListener('click', async e=>{
+    const co = e.target.closest('[data-fs-coleader]');
+    if(co){ try{ await api('POST',`/projects/${P}/team/coleader`,{user_id:+co.dataset.fsColeader}); toast('Co-leader added'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not add co-leader'); } return; }
+    const l = e.target.closest('[data-fs-leader]');
+    if(l){
+      const uid = +l.dataset.fsLeader;
+      const old = await api('GET',`/projects/${P}/team`);
+      try{
+        await api('POST',`/projects/${P}/team/leader`,{user_id:uid});
+        toast('Leader changed');
+        fsUndo('Leader changed', async()=>{
+          const me = await api('GET','/me');
+          // best effort: promote old leader back
+          const prev = old.members.find(m=>m.role==='leader');
+          if(prev) await api('POST',`/projects/${P}/team/leader`,{user_id:prev.id});
+        });
+        if(window.refresh) await window.refresh();
+      }catch(err){ toast(err.message||'Could not change leader'); }
+      return;
+    }
+    const r = e.target.closest('[data-fs-remove]');
+    if(r){
+      const uid = +r.dataset.fsRemove;
+      try{
+        await api('DELETE',`/projects/${P}/team/members/${uid}`);
+        toast('Member removed');
+        if(window.refresh) await window.refresh();
+      }catch(err){ toast(err.message||'Could not remove member'); }
+      return;
+    }
+    const lv = e.target.closest('[data-fs-leave]');
+    if(lv){
+      try{
+        await api('POST',`/projects/${P}/team/leave`,{});
+        toast('You left the team');
+        if(window.refresh) await window.refresh();
+      }catch(err){ toast(err.message||'Could not leave'); }
+      return;
+    }
+  });
+
+  document.addEventListener('click', async e=>{
+    const a = e.target.closest('[data-fs-accept]');
+    if(a){ try{ await api('POST',`/projects/${a.dataset.fsAccept}/team/accept`,{}); toast('You joined the team'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not accept'); } return; }
+    const d = e.target.closest('[data-fs-decline]');
+    if(d){ try{ await api('POST',`/projects/${d.dataset.fsDecline}/team/decline`,{}); toast('Invitation declined'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not decline'); } return; }
+  });
+</script>ript>
+function fsShowSignup(){
+  var d=document.createElement('div');
+  d.className='fs-backdrop';
+  d.innerHTML=`<div class="fs-modal"><div class="fs-head"><h2>Create account</h2><button class="fs-x" onclick="this.closest('.fs-backdrop').remove()">×</button></div>
+  <div class="fs-body">
+    <label class="fs-label">Full name</label><input id="su-name" class="fs-input">
+    <label class="fs-label">Email</label><input id="su-em" class="fs-input" type="email">
+    <label class="fs-label">Password</label><input id="su-pw" class="fs-input" type="password" placeholder="At least 8 characters">
+    <label class="fs-label">Account type</label><select id="su-kind" class="fs-input"><option value="student">Student</option><option value="supervisor">Supervisor</option></select>
+    <div class="fs-err" id="su-err" hidden></div>
+  </div>
+  <div class="fs-foot"><button class="fs-btn ghost" onclick="this.closest('.fs-backdrop').remove()">Cancel</button><button class="fs-btn primary" onclick="fsSignup()">Create account</button></div></div>`;
+  document.body.appendChild(d);
+}
+async function fsSignup(){
+  var name=document.getElementById('su-name').value.trim();
+  var email=document.getElementById('su-em').value.trim().toLowerCase();
+  var pw=document.getElementById('su-pw').value;
+  var kind=document.getElementById('su-kind').value;
+  var err=document.getElementById('su-err');
+  if(!name){err.textContent='Please write your full name.';err.hidden=false;return;}
+  if(!email.includes('@')){err.textContent='Please write a valid email.';err.hidden=false;return;}
+  if(pw.length<8){err.textContent='Password must be at least 8 characters.';err.hidden=false;return;}
+  try{
+    await api('POST','/auth/register',{name:name,email:email,password:pw,kind:kind},null);
+    err.hidden=true;
+    document.querySelector('.fs-backdrop').remove();
+    toast('Account created. Please sign in.');
+    var em=document.getElementById('em'); if(em) em.value=email;
+  }catch(e){err.textContent=e.message||'Could not create the account.';err.hidden=false;}
+}
+</script>
+
+
+<scrip<scrip<script>
+(function(){
+  function q(x){return document.querySelector(x)}
+  function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  window.fsAuthTab = function(tab){
+    var c = document.getElementById('fs-auth-card'); if(!c) return;
+    var login = tab !== 'signup';
+    if(!c.querySelector('.fs-auth-stack')){
+      c.innerHTML = `
+        <h1>FairShare</h1>
+        <p class="fs-sub">Who really did the work in a student team.</p>
+        <div class="fs-auth-tabs">
+          <span class="fs-auth-pill"></span>
+          <button class="login-tab" onclick="fsAuthTab('login')">Sign in</button>
+          <button class="signup-tab" onclick="fsAuthTab('signup')">Sign up</button>
+        </div>
+        <div class="fs-auth-stack">
+          <div class="fs-auth-pane login-pane">
+            <div class="fs-field"><label>Email</label><input id="em" type="email" placeholder="you@example.com" autocomplete="username"></div>
+            <div class="fs-field"><label>Password</label><input id="pw" type="password" placeholder="Your password" autocomplete="current-password"></div>
+            <button class="fs-primary-btn" onclick="AC.login()">Sign in</button>
+            <p class="fs-note">Demo accounts after running seed_demo.py use password <b>Demo1234</b>.</p>
+          </div>
+          <div class="fs-auth-pane signup-pane hidden">
+            <div class="fs-field"><label>Full name</label><input id="su-name" placeholder="Your full name"></div>
+            <div class="fs-field"><label>Email</label><input id="su-em" type="email" placeholder="you@example.com"></div>
+            <div class="fs-field"><label>Password</label><input id="su-pw" type="password" placeholder="At least 8 characters"></div>
+            <div class="fs-field"><label>Account type</label><select id="su-kind"><option value="student">Student</option><option value="supervisor">Supervisor</option></select></div>
+            <button class="fs-primary-btn" onclick="fsSignup()">Create account</button>
+          </div>
+        </div>`;
+      var pw=c.querySelector('#pw'); if(pw) pw.onkeydown=e=>{if(e.key==='Enter')AC.login();};
+    }
+    var pill=c.querySelector('.fs-auth-pill');
+    var lp=c.querySelector('.login-pane'), sp=c.querySelector('.signup-pane');
+    var lt=c.querySelector('.login-tab'), st=c.querySelector('.signup-tab');
+    if(login){
+      pill.classList.remove('right'); lt.classList.add('on'); st.classList.remove('on');
+      lp.classList.remove('hidden'); lp.classList.add('left');
+      sp.classList.add('hidden'); sp.classList.remove('left');
+    } else {
+      pill.classList.add('right'); st.classList.add('on'); lt.classList.remove('on');
+      sp.classList.remove('hidden'); sp.classList.remove('left');
+      lp.classList.add('hidden'); lp.classList.add('left');
+    }
+  };
+  window.fsSignup = async function(){
+    var name=(document.getElementById('su-name')||{}).value||'';
+    var email=(document.getElementById('su-em')||{}).value||'';
+    var pw=(document.getElementById('su-pw')||{}).value||'';
+    var kind=(document.getElementById('su-kind')||{}).value||'student';
+    name=name.trim(); email=email.trim().toLowerCase();
+    if(!name || name.length<2 || !/^[A-Za-z][A-Za-z .'-]+$/.test(name)){ fsToast('Please write a real full name (letters and spaces only).'); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ fsToast('Please write a valid email address.'); return; }
+    if(pw.length<8){ fsToast('Password must be at least 8 characters.'); return; }
+    try{
+      var res=await fetch('/api/v1/auth/register',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:name,email:email,password:pw,kind:kind})
+      });
+      var data={}; try{data=await res.json()}catch(e){}
+      if(!res.ok){ throw new Error(data.detail||data.message||'Could not create the account.'); }
+      fsToast('Account created. Please sign in.');
+      fsAuthTab('login');
+      var em=document.getElementById('em'); if(em) em.value=email;
+    }catch(e){ fsToast(e.message||'Could not create the account.'); }
+  };
+
+  window.fsToast = function(msg){
+    var old=document.querySelector('.fs-toast'); if(old) old.remove();
+    var t=document.createElement('div'); t.className='fs-toast'; t.textContent=msg;
+    document.body.appendChild(t); setTimeout(()=>t.remove(),2800);
+  };
+
+  // Hide the old login page when the new card exists
+  function mount(){
+    var c=document.getElementById('fs-auth-card'); if(!c) return;
+    // hide all direct siblings except our card and scripts? safer: hide the old first .card or #login
+    var oldLogin = document.querySelector('#login, .login, .auth');
+    if(oldLogin) oldLogin.style.display='none';
+    // if old page has a big heading "FairShare" not inside our card, hide its parent card
+    var cards = document.querySelectorAll('.card');
+    cards.forEach(cd=>{ if(cd.textContent.includes('Sign in') && !cd.closest('#fs-auth-card')) cd.style.display='none'; });
+    fsAuthTab('login');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+
+})();</script>* ---------- visual system ---------- */
+:root{--fs-bg:#f4f4ff;--fs-ink:#1c1c3a;--fs-muted:#6b6b8a;--fs-primary:#3434c9;--fs-primary2:#5b5bd6;--fs-line:#e3e3f5;--fs-card:rgba(255,255,255,.84);--fs-radius:16px}
+body{background:radial-gradient(1200px 600px at 10% -10%,#e8e8ff 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#e6f6ff 0%,transparent 55%),var(--fs-bg);color:var(--fs-ink)}
+button{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--fs-line);background:#fff;padding:8px 12px;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(52,52,201,.14)}
+button:active{transform:scale(.97)}
+button.p{background:linear-gradient(135deg,var(--fs-primary),var(--fs-primary2));color:#fff;border-color:transparent}
+button.p:hover{box-shadow:0 8px 22px rgba(52,52,201,.32)}
+.card{background:var(--fs-card);backdrop-filter:blur(12px);border:1px solid var(--fs-line);border-radius:var(--fs-radius);box-shadow:0 12px 34px rgba(30,30,90,.07);transition:transform .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(30,30,90,.11)}
+.fs-team-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--fs-line)}
+.fs-team-row:last-child{border-bottom:0}
+.fs-badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;text-transform:uppercase}
+.fs-badge.leader{background:linear-gradient(135deg,#3434c9,#7a5cff);color:#fff}
+.fs-badge.co_leader{background:#e8e4ff;color:#4a3ab0}
+.fs-badge.member{background:#eef0ff;color:#4a4a8a}
+.fs-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fs-person{padding:14px;border-radius:14px;background:#fff;border:1px solid var(--fs-line);cursor:pointer;transition:transform .22s ease,box-shadow .22s ease}
+.fs-person:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 14px 34px rgba(52,52,201,.16)}
+.fs-bar{height:8px;border-radius:99px;background:#ececfb;overflow:hidden;margin-top:6px}
+.fs-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--fs-primary),#7a5cff);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fs-gap{font-size:12px;font-weight:700}.ok{color:#167a3a}.warn{color:#a15c00}.bad{color:#b02a2a}
+.fs-spot{position:fixed;pointer-events:none;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.12),transparent 60%);transform:translate(-50%,-50%);z-index:0}
+.fs-slide{animation:fsSlide .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+.fs-drawer-back{position:fixed;inset:0;background:rgba(20,20,40,.35);backdrop-filter:blur(3px);z-index:9998;animation:fsFade .2s ease}
+@keyframes fsFade{from{opacity:0}to{opacity:1}}
+.fs-drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#fff;box-shadow:-20px 0 60px rgba(0,0,0,.18);z-index:9999;display:flex;flex-direction:column;animation:fsDrawer .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsDrawer{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+.fs-drawer-head{padding:18px 20px;border-bottom:1px solid var(--fs-line);display:flex;justify-content:space-between;align-items:center}
+.fs-drawer-body{padding:16px 20px;overflow:auto;flex:1}
+.fs-event{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--fs-line);animation:fsEvent .3s ease}
+@keyframes fsEvent{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fs-event .dot{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#f1f1ff;flex:0 0 auto}
+.fs-undo-bar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1f1f3d;color:#fff;border-radius:99px;padding:10px 16px;display:flex;gap:10px;align-items:center;z-index:10001;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.fs-undo-bar.show{transform:translateX(-50%) translateY(0);opacity:1}
+.fs-undo-bar button{background:#fff;color:#1f1f3d;border:0;padding:6px 12px;border-radius:99px}
+.fs-expand{overflow:hidden;max-height:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1)}
+.fs-expand.open{max-height:520px}
+</style>
+
+<script>
+(function(){
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  // Button press ripple
+  document.addEventListener('pointerdown', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const r=document.createElement('span'); const rect=b.getBoundingClientRect();
+    r.style.cssText=`position:absolute;border-radius:50%;background:rgba(255,255,255,.45);width:8px;height:8px;left:${e.clientX-rect.left-4}px;top:${e.clientY-rect.top-4}px;pointer-events:none;transform:scale(1);opacity:.8;transition:transform .5s ease,opacity .5s ease`;
+    b.appendChild(r); requestAnimationFrame(()=>{r.style.transform='scale(28)';r.style.opacity='0';}); setTimeout(()=>r.remove(),520);
+  });
+
+  // Mouse spotlight
+  const spot=document.createElement('div'); spot.className='fs-spot'; document.body.appendChild(spot);
+  document.addEventListener('pointermove', e=>{ spot.style.left=e.clientX+'px'; spot.style.top=e.clientY+'px'; });
+
+  // Magnetic buttons
+  document.addEventListener('pointermove', e=>{
+    $$('.fs-magnetic').forEach(b=>{
+      const r=b.getBoundingClientRect(); const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+      if(Math.hypot(dx,dy)<90) b.style.transform=`translate(${dx*.18}px,${dy*.18}px)`; else b.style.transform='';
+    });
+  });
+
+  // Expanding cards
+  document.addEventListener('click', e=>{ const c=e.target.closest('[data-expand]'); if(c) c.classList.toggle('open'); });
+
+  // Undo bar
+  window.fsUndo=function(message, undoFn){
+    const bar=document.createElement('div'); bar.className='fs-undo-bar';
+    bar.innerHTML=`<span>${message}</span><button>Undo</button>`;
+    bar.querySelector('button').onclick=async()=>{ try{ await undoFn(); bar.remove(); toast('Undone'); if(window.refresh) await window.refresh(); }catch(e){ toast(e.message||'Could not undo'); } };
+    document.body.appendChild(bar); requestAnimationFrame(()=>bar.classList.add('show'));
+    setTimeout(()=>{bar.classList.remove('show'); setTimeout(()=>bar.remove(),350);},6000);
+  };
+
+  // Interruptible animation helper
+  window.fsAnim=function(el, cls, ms=500){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._fsT); el._fsT=setTimeout(()=>el.classList.remove(cls),ms); };
+
+  // Number counter
+  window.fsCount=function(el,to,ms=700){ if(!el) return; const from=parseFloat(el.dataset.v||'0'); const start=performance.now(); const fmt=n=>(Math.round(n*10)/10).toString();
+    function step(t){ const k=Math.min(1,(t-start)/ms); const e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1) requestAnimationFrame(step); else el.dataset.v=to; } requestAnimationFrame(step); };
+
+  // Tab slide
+  const origSetTab=window.setTab;
+  if(origSetTab) window.setTab=function(t){ origSetTab(t); const v=document.querySelector('#view'); if(v) fsAnim(v,'fs-slide',400); };
+
+  // ---- Team tab with invite / accept / promote / remove / leave ----
+  window.fsTeam=async function(){
+    const [t, me] = await Promise.all([api('GET',`/projects/${P}/team`), api('GET','/me')]);
+    const isLeader = t.members.some(m=>m.id===me.id && m.role==='leader');
+    const rows = t.members.map(m=>{
+      const badge=`<span class="fs-badge ${m.role}">${m.role.replace('_',' ')}</span>`;
+      let actions='';
+      if(m.id===me.id && m.status==='invited') actions+=`<button class="p" data-fs-accept="${P}">Accept</button><button data-fs-decline="${P}">Decline</button>`;
+      else if(isLeader && m.id!==me.id){
+        if(m.role!=='leader') actions+=`<button class="p" data-fs-coleader="${m.id}">Co-leader</button><button data-fs-leader="${m.id}">Leader</button>`;
+        if(m.role!=='leader') actions+=`<button data-fs-remove="${m.id}">Remove</button>`;
+      }
+      if(m.id===me.id && m.role==='leader') actions+=`<span class="m">You are the leader</span>`;
+      return `<div class="fs-team-row"><b>${esc(m.name)}</b>${badge}<span class="m">${m.capacity} h/wk</span><span style="flex:1"></span>${actions}</div>`;
+    }).join('');
+    const inviteBox = isLeader ? `<div class="fs-team-row"><input id="fs-inv-email" class="fs-input" placeholder="teammate@example.com"><button class="p fs-magnetic" id="fs-inv-btn">Invite</button></div>` : '';
+    const canLeave = !isLeader || t.members.filter(m=>m.role==='leader').length>1;
+    return `<div class="card"><h3>Team <span class="m">${t.members.length} people</span></h3>${rows}${inviteBox}
+      <div class="fs-team-row"><span style="flex:1"></span>${canLeave?`<button data-fs-leave="1">Leave team</button>`:''}</div></div>`;
+  };
+
+  // ---- Group work tab ----
+  window.fsGroupWork=async function(){
+    const [tasks, team, fair] = await Promise.all([api('GET',`/projects/${P}/tasks`), api('GET',`/projects/${P}/team`), api('GET',`/projects/${P}/fairness`)]);
+    const shares=Object.fromEntries((fair.shares||[]).map(s=>[s.member_id,s]));
+    const cards=team.members.filter(m=>m.status!=='invited').map(m=>{
+      const mine=tasks.filter(t=>t.assignee_id===m.id); const sh=shares[m.id]||{share:0,gap:0};
+      const gapCls=Math.abs(sh.gap)>=20?'bad':Math.abs(sh.gap)>=10?'warn':'ok';
+      return `<div class="fs-person" data-expand><h4>${esc(m.name)} ${m.role==='leader'?'<span class="fs-badge leader">leader</span>':''}</h4>
+        <div class="m">${mine.length} task${mine.length===1?'':'s'} · share ${(sh.share*100).toFixed(1)}%</div>
+        <div class="fs-bar"><i style="width:${Math.min(100,sh.share*100)}%"></i></div>
+        <div class="fs-gap ${gapCls}">gap ${sh.gap>=0?'+':''}${(sh.gap*100).toFixed(1)} pts</div>
+        <div class="fs-expand"><div style="margin-top:8px">${mine.map(t=>`<div class="row" style="grid-template-columns:1fr auto"><span>${esc(t.title)}</span><span class="m">${t.status}</span></div>`).join('')||'<span class="m">No tasks yet</span>'}</div></div></div>`;
+    }).join('');
+    return `<div class="card"><h3>Group work <span class="m">everyone at a glance</span></h3><div class="fs-group">${cards}</div></div>`;
+  };
+
+  // ---- GitHub-style task drawer ----
+  window.fsOpenTask=async function(taskId){
+    try{
+      const [task, tl] = await Promise.all([api('GET',`/tasks/${taskId}`), api('GET',`/tasks/${taskId}/timeline`).catch(()=>({events:[]}))]);
+      const back=document.createElement('div'); back.className='fs-drawer-back';
+      const dr=document.createElement('div'); dr.className='fs-drawer';
+      const icons={work_log:'📝', evidence:'📎', review:'✅', change:'🔄'};
+      dr.innerHTML=`<div class="fs-drawer-head"><div><div class="fs-kicker">Task #${task.id}</div><h2>${esc(task.title)}</h2><span class="m">${task.status} · ${task.weight} pts</span></div><button class="fs-x" onclick="this.closest('.fs-drawer').remove();document.querySelector('.fs-drawer-back')?.remove()">×</button></div>
+        <div class="fs-drawer-body">
+          <div class="fs-bar"><i style="width:${Math.min(100,task.weight)}%"></i></div>
+          <h4 style="margin:16px 0 8px">Timeline</h4>
+          ${(tl.events||[]).map(e=>`<div class="fs-event"><div class="dot">${icons[e.kind]||'•'}</div><div><b>${e.kind.replace('_',' ')}</b><div class="m">${esc(e.text||'')}</div></div></div>`).join('')||'<span class="m">No activity yet</span>'}
+        </div>`;
+      back.onclick=()=>{dr.remove();back.remove();};
+      document.body.appendChild(back); document.body.appendChild(dr);
+    }catch(e){ toast(e.message||'Could not open task'); }
+  };
+
+  // ---- Wire actions ----
+  document.addEventListener('click', async e=>{
+    const inv=e.target.closest('#fs-inv-btn');
+    if(inv){ const email=document.querySelector('#fs-inv-email').value.trim().toLowerCase(); if(!email.includes('@')){toast('Please write a valid email');return;} try{ await api('POST',`/projects/${P}/team/invite`,{email}); toast('Invitation sent'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not invite'); } return; }
+    const acc=e.target.closest('[data-fs-accept]'); if(acc){ try{ await api('POST',`/projects/${P}/team/accept`,{}); toast('You joined the team'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not accept'); } return; }
+    const dec=e.target.closest('[data-fs-decline]'); if(dec){ try{ await api('POST',`/projects/${P}/team/decline`,{}); toast('Invitation declined'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not decline'); } return; }
+    const co=e.target.closest('[data-fs-coleader]'); if(co){ try{ await api('POST',`/projects/${P}/team/coleader`,{user_id:+co.dataset.fsColeader}); toast('Co-leader added'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not add co-leader'); } return; }
+    const l=e.target.closest('[data-fs-leader]'); if(l){ const uid=+l.dataset.fsLeader; try{ await api('POST',`/projects/${P}/team/leader`,{user_id:uid}); toast('Leader changed'); fsUndo('Leader changed', async()=>{ const prev=(await api('GET',`/projects/${P}/team`)).members.find(m=>m.role==='leader'); if(prev) await api('POST',`/projects/${P}/team/leader`,{user_id:prev.id}); }); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not change leader'); } return; }
+    const r=e.target.closest('[data-fs-remove]'); if(r){ try{ await api('DELETE',`/projects/${P}/team/members/${r.dataset.fsRemove}`); toast('Member removed'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not remove'); } return; }
+    const lv=e.target.closest('[data-fs-leave]'); if(lv){ try{ await api('POST',`/projects/${P}/team/leave`,{}); toast('You left the team'); if(window.refresh) await window.refresh(); }catch(err){ toast(err.message||'Could not leave'); } return; }
+    const task=e.target.closest('.t'); if(task && task.dataset.tid){ fsOpenTask(task.dataset.tid); }
+  });
+})();
+</script>
+
+
+<script>
+async function fsLogin(){
+  var email=(document.getElementById('em')||{}).value||'';
+  var pw=(document.getElementById('pw')||{}).value||'';
+  email=email.trim().toLowerCase();
+  if(!email.includes('@')){ fsToast('Please write your email.'); return; }
+  if(!pw){ fsToast('Please write your password.'); return; }
+  try{
+    var res=await fetch('/api/v1/auth/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,password:pw})
+    });
+    var data={}; try{data=await res.json()}catch(e){}
+    if(!res.ok){ throw new Error(data.detail||data.message||'Email or password is not correct.'); }
+    if(!data.access_token){ throw new Error('Sign in did not return a token. Please try again.'); }
+    localStorage.setItem('fs_token', data.access_token);
+    TK = data.access_token;
+    U = await (await fetch('/api/v1/me', {headers:{Authorization:'Bearer '+TK}})).json();
+    document.querySelector('#login').hidden = true; var _ac=document.querySelector('#fs-auth-card'); if(_ac) _ac.style.display='none';
+    document.querySelector('#app').hidden = false;
+    document.querySelector('#who').textContent = U.name+' ('+U.kind+')';
+    document.querySelector('#newp').hidden = U.kind!=='supervisor';
+    if(typeof projects === 'function') await projects();
+    if(typeof draw === 'function') await draw();
+    fsToast('Signed in.');
+  }catch(e){ fsToast(e.message||'Could not sign in. Please try again.'); }
+}
+if(!window.AC) window.AC={};
+window.AC.login=fsLogin;
+
+// after page is built, if a token exists, restore the session without reloading
+(async function(){
+  var t = localStorage.getItem('fs_token');
+  if(!t) return;
+  try{
+    var me = await fetch('/api/v1/me', {headers:{Authorization:'Bearer '+t}});
+    if(!me.ok){ localStorage.removeItem('fs_token'); return; }
+    TK = t; U = await me.json();
+    document.querySelector('#login').hidden = true; var _ac=document.querySelector('#fs-auth-card'); if(_ac) _ac.style.display='none';
+    document.querySelector('#app').hidden = false;
+    document.querySelector('#who').textContent = U.name+' ('+U.kind+')';
+    document.querySelector('#newp').hidden = U.kind!=='supervisor';
+    if(typeof projects === 'function') await projects();
+  }catch(e){ localStorage.removeItem('fs_token'); }
+})();
+</script>
+
+
+
+
+<script>
+(function(){
+  if(!localStorage.getItem('fs_token')){
+    var a=document.querySelector('#app'); if(a) a.hidden=true;
+    var l=document.querySelector('#login'); if(l) l.hidden=false;
+    var ac=document.querySelector('#fs-auth-card'); if(ac) ac.style.display='';
+  } else {
+    var ac=document.querySelector('#fs-auth-card'); if(ac) ac.style.display='none';
+  }
+})();
+</script>
+</body></html>

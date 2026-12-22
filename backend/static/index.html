@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FairShare</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c1c3a;background:radial-gradient(1200px 600px at 10% -10%,#e8e8ff 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#e6f6ff 0%,transparent 55%),#f4f4ff;min-height:100vh}
+button{position:relative;overflow:hidden;border:1px solid #d7d7e6;background:#fff;border-radius:11px;padding:9px 13px;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(52,52,201,.14)}
+button:active{transform:scale(.97)}
+button.p{background:linear-gradient(135deg,#3434c9,#6a5cff);color:#fff;border-color:transparent}
+button.p:hover{box-shadow:0 8px 22px rgba(52,52,201,.32)}
+input,select,textarea{width:100%;border:1px solid #d7d7e6;border-radius:11px;padding:11px 12px;font:inherit;background:#fbfbff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#5b5bd6;box-shadow:0 0 0 3px rgba(91,91,214,.15)}
+.card{background:rgba(255,255,255,.84);backdrop-filter:blur(12px);border:1px solid #e3e3f5;border-radius:16px;box-shadow:0 12px 34px rgba(30,30,90,.07);padding:18px;transition:transform .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(30,30,90,.11)}
+.m{color:#6b6b8a;font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.hidden{display:none !important}
+
+/* auth */
+#auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#auth-card{width:min(420px,100%);background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid #e3e3f5;border-radius:20px;box-shadow:0 20px 50px rgba(30,30,90,.10);padding:28px 26px}
+#auth-card h1{margin:0 0 6px;font-size:24px}
+.fs-auth-tabs{position:relative;display:flex;background:#f1f1fb;border-radius:14px;padding:4px;margin:16px 0 18px;overflow:hidden}
+.fs-auth-tabs button{position:relative;z-index:2;flex:1;border:0;background:transparent;box-shadow:none;padding:10px;font-weight:700;color:#666}
+.fs-auth-tabs button.on{color:#3434c9}
+.fs-auth-pill{position:absolute;z-index:1;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(52,52,201,.18);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.fs-auth-pill.right{transform:translateX(100%)}
+.fs-auth-stack{position:relative;overflow:hidden}
+.fs-auth-pane{transition:opacity .42s cubic-bezier(.2,.8,.2,1),transform .42s cubic-bezier(.2,.8,.2,1)}
+.fs-auth-pane.left{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(-28px)}
+.fs-auth-pane.right{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(28px)}
+.fs-field{margin-bottom:12px}
+.fs-field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.fs-primary-btn{width:100%;border:0;border-radius:11px;padding:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3434c9,#6a5cff);cursor:pointer}
+.fs-note{font-size:12px;color:#777;margin-top:12px;line-height:1.5}
+
+/* app shell */
+#app{max-width:1100px;margin:0 auto;padding:20px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.brand{font-size:20px;font-weight:800}
+.spacer{flex:1}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.7);border:1px solid #e3e3f5;border-radius:14px;padding:5px;width:max-content;margin-bottom:18px}
+.tab{border:0;background:transparent;box-shadow:none;padding:9px 14px;border-radius:10px;font-weight:600;color:#555}
+.tab.on{background:#fff;color:#3434c9;box-shadow:0 4px 14px rgba(52,52,201,.15)}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:12px}
+.col{background:rgba(255,255,255,.6);border:1px solid #e3e3f5;border-radius:14px;padding:12px;min-height:160px}
+.col h3{margin:0 0 10px;font-size:14px;color:#555}
+.t{background:#fff;border:1px solid #e3e3f5;border-radius:12px;padding:10px;margin-bottom:10px;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.t:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(52,52,201,.14)}
+.t b{display:block;font-size:14px}
+.t .m{display:block;margin:4px 0}
+.fs-team-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #e3e3f5}
+.fs-team-row:last-child{border-bottom:0}
+.fs-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase}
+.fs-badge.leader{background:linear-gradient(135deg,#3434c9,#7a5cff);color:#fff}
+.fs-badge.co_leader{background:#e8e4ff;color:#4a3ab0}
+.fs-badge.member{background:#eef0ff;color:#4a4a8a}
+.fs-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fs-person{padding:14px;border-radius:14px;background:#fff;border:1px solid #e3e3f5;cursor:pointer;transition:transform .22s,box-shadow .22s}
+.fs-person:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 14px 34px rgba(52,52,201,.16)}
+.fs-bar{height:8px;border-radius:99px;background:#ececfb;overflow:hidden;margin-top:6px}
+.fs-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3434c9,#7a5cff);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fs-gap{font-size:12px;font-weight:700}
+.ok{color:#167a3a}.warn{color:#a15c00}.bad{color:#b02a2a}
+.fs-expand{overflow:hidden;max-height:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1)}
+.fs-expand.open{max-height:520px}
+
+/* modal */
+.fs-backdrop{position:fixed;inset:0;background:rgba(20,20,40,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;backdrop-filter:blur(4px);animation:fsFade .2s ease}
+@keyframes fsFade{from{opacity:0}to{opacity:1}}
+.fs-modal{background:#fff;border-radius:18px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.28);animation:fsPop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.fs-head{padding:18px 20px 8px;display:flex;justify-content:space-between;align-items:center}
+.fs-head h2{margin:0;font-size:20px}
+.fs-x{border:0;background:#f3f3fb;width:32px;height:32px;border-radius:9px;font-size:20px;cursor:pointer;color:#555}
+.fs-body{padding:8px 20px 16px}
+.fs-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px;border-top:1px solid #eee;flex-wrap:wrap}
+.fs-err{background:#fff0f0;color:#9b1c1c;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
+.fs-drop{border:2px dashed #c9c9e6;border-radius:12px;padding:18px;text-align:center;background:#f8f8ff;color:#555;cursor:pointer}
+.fs-drop.over{background:#eeeeff;border-color:#5b5bd6}
+.fs-linkbtn{border:0;background:none;color:#3535b5;text-decoration:underline;cursor:pointer;padding:0;box-shadow:none}
+.fs-evidence{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.fs-ev{display:flex;gap:8px;align-items:center;background:#f4f4ff;border-radius:9px;padding:7px 10px;font-size:14px}
+.fs-ev input{flex:1;padding:6px 8px;border-radius:7px}
+.fs-ev button{border:0;background:#fff;border-radius:7px;padding:5px 8px;color:#b02a2a}
+.fs-check{background:#f7f7ff;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:1.7}
+.fs-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f1f3d;color:#fff;padding:11px 18px;border-radius:99px;z-index:10000;font-size:14px;animation:fsToast .25s ease}
+@keyframes fsToast{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* drawer + undo */
+.fs-drawer-back{position:fixed;inset:0;background:rgba(20,20,40,.35);backdrop-filter:blur(3px);z-index:9998}
+.fs-drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#fff;box-shadow:-20px 0 60px rgba(0,0,0,.18);z-index:9999;display:flex;flex-direction:column;animation:fsDrawer .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsDrawer{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+.fs-drawer-head{padding:18px 20px;border-bottom:1px solid #e3e3f5;display:flex;justify-content:space-between;align-items:center}
+.fs-drawer-body{padding:16px 20px;overflow:auto;flex:1}
+.fs-event{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e3f5}
+.fs-event .dot{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#f1f1ff;flex:0 0 auto}
+.fs-undo-bar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1f1f3d;color:#fff;border-radius:99px;padding:10px 16px;display:flex;gap:10px;align-items:center;z-index:10001;transition:all .3s}
+.fs-undo-bar.show{transform:translateX(-50%) translateY(0);opacity:1}
+.fs-undo-bar button{background:#fff;color:#1f1f3d;border:0;padding:6px 12px;border-radius:99px}
+.fs-spot{position:fixed;pointer-events:none;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.12),transparent 60%);transform:translate(-50%,-50%);z-index:0}
+.fs-slide{animation:fsSlide .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fsSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+
+#app{display:flex;min-height:100vh;max-width:none;margin:0;padding:0}
+.side{width:250px;flex:0 0 250px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border-right:1px solid #e3e3f5;padding:20px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side-brand{font-size:20px;font-weight:800;margin-bottom:18px}
+.side-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a8aa8;margin:0 0 6px}
+.side-select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid #d7d7e6;background:#fff;font:inherit}
+.side-groups{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}
+.side-group{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13px;border:1px solid transparent}
+.side-group:hover{background:#f1f1ff}
+.side-group.on{background:#e8e8ff;border-color:#cfcff5}
+.side-group b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.side-join{display:flex;gap:6px}
+.side-join input{flex:1;padding:8px 10px;border-radius:10px;text-transform:uppercase;letter-spacing:.1em}
+.side-join button{padding:8px 12px}
+.side-nav{display:flex;flex-direction:column;gap:4px}
+.side-nav .tab{text-align:left;border:0;background:transparent;box-shadow:none;padding:9px 10px;border-radius:10px;font-weight:600;color:#555}
+.side-nav .tab.on{background:#fff;color:#3434c9;box-shadow:0 4px 14px rgba(52,52,201,.12)}
+.side-spacer{flex:1}
+.side-user{border-top:1px solid #e3e3f5;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.side-who{font-size:13px;color:#555}
+.side-out{width:100%}
+.main{flex:1;min-width:0;padding:26px 32px;max-width:1200px}
+.main-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.main-head h1{margin:0;font-size:26px;letter-spacing:-.01em}
+.bell{border:1px solid #e3e3f5;background:#fff;border-radius:99px;padding:8px 12px}
+@media(max-width:820px){#app{flex-direction:column}.side{width:100%;height:auto;position:relative;flex:none;border-right:0;border-bottom:1px solid #e3e3f5}.side-nav{flex-direction:row;flex-wrap:wrap}.main{padding:18px}}
+
+.ov-wrap{padding:22px}
+.ov-card{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #ececf8}
+.ov-card:last-child{border-bottom:0}
+.ov-ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(#3434c9 calc(var(--p)*1%),#ececfb 0);display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto}
+.ov-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.ov-ring span{position:relative;font-weight:700;font-size:13px;color:#3434c9}
+.ov-alerts{margin-top:16px;background:#fff8ef;border:1px solid #f3dfc4;border-radius:12px;padding:12px 14px}
+.ov-alerts h3{margin:0 0 6px;font-size:14px;color:#8a5a00}
+.ov-alert{font-size:13px;color:#7a5200;padding:3px 0}
+.team-code{display:flex;align-items:center;gap:10px;background:#f1f1ff;border:1px dashed #c9c9e6;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.team-code b{font-size:18px;letter-spacing:.18em;color:#3434c9}
+
+.side-fold{position:fixed;left:254px;top:22px;z-index:60;width:24px;height:24px;border-radius:50%;border:1px solid #d7d7e6;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;padding:0}
+.side{position:sticky;transition:width .28s cubic-bezier(.2,.8,.2,1),flex-basis .28s cubic-bezier(.2,.8,.2,1),padding .28s}
+#app.folded .side{width:0;flex-basis:0;padding:0;overflow:hidden;border-right:0;min-width:0}
+#app.folded .side *{visibility:hidden}
+#app.folded .side-fold{visibility:visible}
+#app.folded .side-fold{visibility:visible;right:-30px;transform:rotate(180deg)}
+@media(max-width:820px){.side-fold{display:none}}
+
+#app.folded .side{width:0;flex-basis:0;padding:0;overflow:hidden;border-right:0;min-width:0}
+#app.folded .side *{visibility:hidden}
+#app.folded .side-fold{visibility:visible}
+#app.folded .side-fold{visibility:visible}
+.side-fold{position:fixed;left:254px;top:22px;z-index:60;width:26px;height:26px;border-radius:50%;border:1px solid #d7d7e6;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.1);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;padding:0;z-index:20}
+#app.folded .side-fold{left:8px}
+#app.folded .main{max-width:none;width:100%;padding-left:56px}
+.team-edit{display:flex;align-items:center;gap:6px}
+.team-edit input{width:70px;padding:6px 8px;border-radius:8px;text-align:right}
+.danger{background:#fff0f0;color:#b02a2a;border-color:#f3c4c4}
+
+.fs-backdrop-slow{animation:fsFadeSlow .45s ease}
+@keyframes fsFadeSlow{from{opacity:0}to{opacity:1}}
+.fs-modal-slow{animation:fsPopSlow .55s cubic-bezier(.22,.9,.24,1)}
+@keyframes fsPopSlow{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.fs-modal select{width:100%;border:1px solid #d7d7e6;border-radius:11px;padding:11px 12px;font:inherit;background:#fbfbff}
+
+.logo-img{width:26px;height:26px;object-fit:contain;margin:0 -2px 0 0;background:transparent;box-shadow:none;display:inline-block;flex:0 0 auto}
+.side-brand{display:flex;align-items:center;gap:6px}
+.auth-logo{display:flex;align-items:center;gap:8px}
+
+.logo-wrap{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;overflow:hidden;background:transparent;flex:0 0 auto;margin-right:-4px}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+<link rel="icon" type="image/png" href="/logo-circle.png">
+</head>
+<body>
+
+<div id="auth-wrap">
+  <div id="auth-card"></div>
+</div>
+
+<div id="app" class="hidden">
+  <button id="side-fold" class="side-fold" title="Hide sidebar">‹</button>
+  <aside class="side">
+    <div class="side-brand"><span class="logo-wrap"><span class="logo-wrap"><img src="/logo.jpg" alt="FairShare"></span></span>airShare</div>
+    <div class="side-label">Groups</div>
+    <div id="side-groups" class="side-groups"></div>
+    <button id="side-create" class="p" style="margin-top:8px;width:100%">+ Create group</button>
+    <div id="side-code-box" class="team-code" style="margin-top:12px;display:none"><span>Code</span><b></b></div>
+    <div class="side-label" style="margin-top:18px">Join with code</div>
+    <div class="side-join">
+      <input id="side-code" placeholder="AB12CD" maxlength="8">
+      <button id="side-join-btn" class="p">Join</button>
+    </div>
+    <div class="side-label" style="margin-top:18px">Pages</div>
+    <nav class="side-nav">
+      <button class="tab on" data-tab="Overview">Overview</button>
+      <button class="tab" data-tab="Tasks">Tasks</button>
+      <button class="tab" data-tab="Team">Team</button><button class="tab" data-tab="Review">Review suggestions</button><button class="tab" data-tab="Ratings">Peer ratings</button>
+      <button class="tab" data-tab="Group">Group work</button>
+      <button class="tab" data-tab="Story">Story</button><button class="tab" data-tab="Dev" id="dev-tab" style="display:none">Developer</button>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-user">
+      <div id="who" class="side-who"></div>
+      <button id="out" class="side-out">Sign out</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="main-head">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <p id="page-sub" class="m"></p>
+      </div>
+      <div class="main-actions">
+        <button id="bell" class="bell">🔔 <span id="cnt">0</span></button>
+      </div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="notes" class="card hidden" style="position:fixed;right:20px;top:70px;width:320px;max-height:60vh;overflow:auto;z-index:50"></div>
+<script>
+
+const A='/api/v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TK=localStorage.getItem('fs_token')||null,U=null,P=null,tab='Overview';
+
+function toast(msg){const old=document.querySelector('.fs-toast');if(old)old.remove();const t=document.createElement('div');t.className='fs-toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800);}
+function showAuth(){document.getElementById('auth-wrap').classList.remove('hidden');document.getElementById('app').classList.add('hidden');}
+function showApp(){document.getElementById('auth-wrap').classList.add('hidden');document.getElementById('app').classList.remove('hidden');}
+function signOut(){localStorage.removeItem('fs_token');TK=null;U=null;P=null;showAuth();fsAuthTab('login');}
+
+async function api(method,path,body,token=TK){
+  let r;
+  try{r=await fetch(A+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body!==undefined&&body!==null?JSON.stringify(body):undefined});}
+  catch(e){throw new Error("We can't reach the server right now. Check it is running, then try again.");}
+  if(r.status===401){localStorage.removeItem('fs_token');TK=null;U=null;showAuth();fsAuthTab('login');throw new Error('Your session ended. Please sign in again.');}
+  let data=null;try{data=await r.json();}catch(e){}
+  if(!r.ok){let msg=(data&&(data.detail||data.message))||'Something went wrong. Please try again.';if(Array.isArray(msg))msg=msg.map(x=>x.msg||x).join(' ');throw new Error(typeof msg==='string'?msg:'Please check the form and try again.');}
+  return data;
+}
+
+let authBuilt=false;
+function fsAuthTab(t){
+  const c=document.getElementById('auth-card');
+  if(!authBuilt){
+    c.innerHTML=`<h1 class="auth-logo"><span class="logo-wrap"><span class="logo-wrap"><img src="/logo.jpg" alt="FairShare"></span></span>airShare</h1><p class="m" style="margin:0 0 4px">Who really did the work in a student team.</p>
+      <div class="fs-auth-tabs"><span class="fs-auth-pill"></span><button class="login-tab" type="button">Sign in</button><button class="signup-tab" type="button">Sign up</button></div>
+      <div class="fs-auth-stack">
+        <div class="fs-auth-pane login-pane">
+          <div class="fs-field"><label>Email</label><input id="em" type="email" placeholder="you@example.com"></div>
+          <div class="fs-field"><label>Password</label><input id="pw" type="password" placeholder="Your password"></div>
+          <button class="fs-primary-btn" id="login-btn" type="button">Sign in</button>
+          <p class="fs-note">Demo accounts use password <b>Demo1234</b>.</p>
+        </div>
+        <div class="fs-auth-pane signup-pane">
+          <div class="fs-field"><label>Full name</label><input id="su-name" placeholder="Your full name"></div>
+          <div class="fs-field"><label>Email</label><input id="su-em" type="email" placeholder="you@example.com"></div>
+          <div class="fs-field"><label>Password</label><input id="su-pw" type="password" placeholder="At least 8 characters"></div>
+          <button class="fs-primary-btn" id="signup-btn" type="button">Create account</button>
+        </div>
+      </div>`;
+    c.querySelector('.login-tab').onclick=()=>fsAuthTab('login');
+    c.querySelector('.signup-tab').onclick=()=>fsAuthTab('signup');
+    c.querySelector('#login-btn').onclick=fsLogin;
+    c.querySelector('#signup-btn').onclick=fsSignup;
+    c.querySelector('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')fsLogin();});
+    authBuilt=true;
+  }
+  const login=t!=='signup';
+  c.querySelector('.fs-auth-pill').classList.toggle('right',!login);
+  c.querySelector('.login-tab').classList.toggle('on',login);
+  c.querySelector('.signup-tab').classList.toggle('on',!login);
+  c.querySelector('.login-pane').classList.toggle('left',!login);
+  c.querySelector('.signup-pane').classList.toggle('right',login);
+}
+
+async function fsLogin(){
+  const email=($('#em')&&$('#em').value||'').trim().toLowerCase();
+  const pw=($('#pw')&&$('#pw').value||'');
+  if(!email.includes('@')){toast('Please write your email.');return;}
+  if(!pw){toast('Please write your password.');return;}
+  try{
+    const res=await fetch(A+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+    let data={};try{data=await res.json();}catch(e){}
+    if(res.status===401||res.status===400){toast('Email or password is not correct. Please try again.');return;}
+    if(!res.ok){toast(data.detail||'Could not sign in.');return;}
+    TK=data.access_token;localStorage.setItem('fs_token',TK);await bootUser();
+  }catch(e){toast("We can't reach the server right now.");}
+}
+
+async function fsSignup(){
+  const name=($('#su-name')&&$('#su-name').value||'').trim();
+  const email=($('#su-em')&&$('#su-em').value||'').trim().toLowerCase();
+  const pw=($('#su-pw')&&$('#su-pw').value||'');
+  if(name.length<2){toast('Please write your full name.');return;}
+  if(!email.includes('@')){toast('Please write a valid email.');return;}
+  if(pw.length<8){toast('Password must be at least 8 characters.');return;}
+  try{await api('POST','/auth/register',{name,email,password:pw,kind:'student'},null);toast('Account created. Please sign in.');fsAuthTab('login');$('#em').value=email;}
+  catch(e){toast(e.message||'Could not create the account.');}
+}
+
+async function bootUser(){
+  U=await api('GET','/me');
+  $('#who').textContent=U.name+' ('+U.kind+')';
+  showApp(); const dt=document.getElementById('dev-tab'); if(dt) dt.style.display=(U&&U.email==='dev@fairshare.local')?'':'none';
+  try{await loadProjects();}catch(e){console.error('loadProjects error',e);await safeSide();
+  await safeDraw();}
+}
+
+async function safeSide(){try{await renderSideGroups();}catch(e){console.error('side',e);}}
+async function safeDraw(){try{await draw();}catch(e){console.error('draw',e);}}
+
+async function loadProjects(){
+  let ps=[];try{ps=await api('GET','/projects');}catch(e){ps=[];}
+  if(!Array.isArray(ps)) ps=ps.projects||ps.items||[];
+  const sel=document.getElementById('proj');
+  if(sel) sel.innerHTML='';
+  if(!ps.length){P=null;if(sel){sel.innerHTML='<option value="">No project yet</option>';sel.disabled=true;}await safeSide();await safeDraw();return;}
+  if(sel){
+    sel.disabled=false;
+    ps.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.title;sel.appendChild(o);});
+  }
+  if(!P||!ps.some(p=>Number(p.id)===Number(P))) P=Number(ps[0].id);
+  if(sel) sel.value=P;
+  localStorage.setItem('fs_last_'+(U&&U.id||'u'),String(P));
+  await safeSide();
+  await safeDraw();
+}
+
+async function draw(){
+  const v=document.getElementById('view');if(!v)return;
+  v.classList.remove('fs-slide');void v.offsetWidth;v.classList.add('fs-slide');
+  const pt=document.getElementById('page-title');if(pt)pt.textContent={Overview:'Overview',Tasks:'Tasks',Team:'Team',Group:'Group work',Story:'Story'}[tab]||'Overview';
+  try{
+    if(!P&&U&&U.kind!=='supervisor'){
+      try{const _ps=await api('GET','/projects');if(Array.isArray(_ps)&&_ps.length){P=Number(_ps[0].id);localStorage.setItem('fs_last_'+(U&&U.id||'u'),String(P));}}catch(e){}v.innerHTML=`<div class="card" style="max-width:520px;margin:20px auto"><h2>No group yet</h2><p class="m">Create a group and become its leader, or join a team with its code.</p><button class="p" id="fs-create-group" style="width:100%;margin-bottom:16px">Create a group</button><label class="fs-field"><span>Team code</span><input id="fs-join-code" placeholder="AB12CD" style="text-transform:uppercase;letter-spacing:.12em"></label><button id="fs-join-btn" style="width:100%">Join with code</button></div>`;return;}
+    if(!P){v.innerHTML=`<div class="card"><h2>No project yet</h2></div>`;return;}
+    if(tab==='Overview')v.innerHTML=await renderOverview();
+    else if(tab==='Tasks')v.innerHTML=await renderTasks();
+    else if(tab==='Team')v.innerHTML=await renderTeam();
+    else if(tab==='Group')v.innerHTML=await renderGroup();
+    else if(tab==='Ratings'){v.innerHTML=await renderRatings();await loadRatingExtras();}
+    else if(tab==='Review')v.innerHTML=await renderReview();
+    else if(tab==='Story')v.innerHTML=await renderStory();
+    else if(tab==='Dev')v.innerHTML=await renderDev();
+  }catch(e){v.innerHTML=`<div class="card"><h2>Something went wrong</h2><p class="m">${esc(e.message||'Please try again.')}</p></div>`;}
+}
+
+function openCreateGroup(){
+  const wrap=document.createElement('div');wrap.className='fs-backdrop';
+  wrap.innerHTML=`<div class="fs-modal"><div class="fs-head"><h2>Create a group</h2><button class="fs-x">×</button></div><div class="fs-body"><label class="fs-field"><span>Group name</span><input id="cg-title" placeholder="Example: Team Alpha"></label><div class="fs-err" id="cg-err" hidden></div></div><div class="fs-foot"><button class="fs-btn ghost" id="cg-cancel">Cancel</button><button class="fs-btn primary" id="cg-ok">Create group</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  wrap.querySelector('#cg-cancel').onclick=()=>wrap.remove();
+  wrap.querySelector('#cg-ok').onclick=async()=>{
+    const title=wrap.querySelector('#cg-title').value.trim();
+    const err=wrap.querySelector('#cg-err');
+    if(!title){err.textContent='Please write a group name.';err.hidden=false;return;}
+    try{const p=await api('POST','/projects',{title,leader_email:U.email,start_date:new Date().toISOString().slice(0,10),deadline:new Date(Date.now()+9e7*100).toISOString().slice(0,10),min_task_count:5});wrap.remove();toast('Group created. You are the leader.');P=p.id;localStorage.setItem('fs_last_'+(U&&U.id||'u'),String(P));await loadProjects();await safeSide();await safeDraw();}
+    catch(e){err.textContent=e.message||'Could not create the group.';err.hidden=false;}
+  };
+}
+
+function renderRebalance(fair, members){
+  const shares=(fair.shares||[]);
+  const high=shares.filter(s=>Number(s.gap||0)>=10).sort((a,b)=>b.gap-a.gap)[0];
+  const low=shares.filter(s=>Number(s.gap||0)<=-10).sort((a,b)=>a.gap-b.gap)[0];
+  if(!high||!low) return '';
+  return `<div class="card" style="margin-top:14px;border-color:#f0d9a8;background:#fffaf0">
+    <div class="row"><h3 style="margin:0">Fairness suggestion</h3><span class="spacer"></span><span class="m">held until enough tasks</span></div>
+    <p class="m" style="margin:8px 0">${esc(high.name)} is ${Number(high.gap).toFixed(1)} pts above fair share; ${esc(low.name)} is ${Math.abs(Number(low.gap)).toFixed(1)} pts below. Move one task from ${esc(high.name)} to ${esc(low.name)} to even it out.</p>
+    <div class="row"><span class="spacer"></span><button class="p" id="rb-accept">Accept suggestion</button><button id="rb-reject">Reject</button></div>
+  </div>`;
+}
+
+async function renderSwapWatch(){
+  let out=[]; try{out=(await api('GET',`/projects/${P}/rebalance/watch`)).suggestions||[];}catch(e){}
+  if(!out.length) return '';
+  const first=out[0];
+  return `<div class="card" style="margin-top:14px;border-color:#f0d9a8;background:#fffaf0">
+    <div class="row"><h3 style="margin:0">Too much work on one person</h3><span class="spacer"></span><span class="m">before work starts</span></div>
+    <p class="m" style="margin:8px 0">${esc(first.from)} holds more than 50% over ${esc(first.to)}. You can swap the assignee of “${esc(first.title)}”.</p>
+    <div class="row"><span class="spacer"></span><button class="p" data-swap="${first.task_id}:${first.to_id}">Swap assignee</button></div>
+  </div>`;
+}
+
+async function renderReport(){
+  let r=null;try{r=await api('GET',`/projects/${P}/report`);}catch(e){}
+  if(!r) return '';
+  return `<div class="card" style="margin-top:14px"><h3 style="margin:0">Team report</h3>
+    <p class="m">${r.tasks} tasks · ${r.work_logs} work logs ${r.held?'· alerts held':''}</p>
+    ${(r.rows||[]).map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="spacer"></span><span class="m">${x.actual}% actual · ${x.fair}% fair · gap ${x.gap} · ${x.done} done</span></div>`).join('')}
+    <button class="p" id="rep-csv" style="margin-top:8px">Export CSV</button></div>`;
+}
+
+async function renderOverview(){
+  const [f,team,tasks]=await Promise.all([api('GET',`/projects/${P}/fairness`).catch(()=>({shares:[],open_alerts:[]})),api('GET',`/projects/${P}/team`).catch(()=>({members:[]})),api('GET',`/projects/${P}/tasks`).catch(()=>[])]);
+  const shares=f.shares||[],alerts=f.open_alerts||[],members=team.members||[];
+  let code='';try{const _t=await api('GET',`/projects/${P}/team`);code=_t.join_code||'';}catch(e){}
+  const noTasks=tasks.length===0;
+  const cards=shares.map(x=>{
+    const gapPts=Number(x.gap||0);
+    const pct=Math.min(100,Math.max(0,Number(x.actual_share||0)));
+    const cls=Math.abs(gapPts)>=20?'bad':Math.abs(gapPts)>=10?'warn':'ok';
+    const label=noTasks?'No tasks yet':(Math.abs(gapPts)<0.05?'On fair share':(gapPts>0?'+':'')+gapPts.toFixed(1)+' pts');
+    return `<div class="ov-card"><div class="ov-ring" style="--p:${pct}"><span>${pct.toFixed(0)}%</span></div><div style="flex:1"><div class="row"><b>${esc(x.name)}</b>${x.role==='leader'?'<span class="fs-badge leader">leader</span>':''}</div><div class="m">${pct.toFixed(1)}% actual · ${Number(x.fair_share||0).toFixed(1)}% fair</div><div class="fs-gap ${noTasks?'ok':cls}">${label}</div></div></div>`;
+  }).join('');
+  return `<div class="card ov-wrap"><div class="row" style="margin-bottom:12px"><div><h2 style="margin:0">Overview</h2><p class="m" style="margin:2px 0 0">${members.length} member${members.length===1?'':'s'} · ${tasks.length} task${tasks.length===1?'':'s'}</p></div><span class="spacer"></span>${noTasks?'<button class="p" id="ov-plan">Plan the first task</button>':''}</div>${cards||'<p class="m">No work has been planned yet.</p>'}${code?`<div class="team-code" style="margin-top:16px"><span>Team code</span><b>${esc(code)}</b><button type="button" class="copy-code">Copy</button><span class="m">Share this code so others can join</span></div>`:''}${(members.some(m=>(m.user_id||m.id)===U.id&&(m.role==='leader'||m.role==='co_leader')))?renderRebalance(f,members):''}
+    ${(members.some(m=>(m.user_id||m.id)===U.id&&(m.role==='leader'||m.role==='co_leader')))?await renderSwapWatch():''}
+    ${f.held?`<div class="ov-alerts" style="background:#f7f7ff;border-color:#dcdcff;color:#4a4a8a"><b>Alerts are held</b> until ${f.min_task_count||5} counted tasks are reached.</div>`:''}
+    ${await renderReport()}
+    ${alerts.length?`<div class="ov-alerts"><h3>Heads up</h3>${alerts.map(a=>`<div class="ov-alert">${esc(a.message||'Work is uneven right now.')}</div>`).join('')}</div>`:''}</div>`;
+}
+
+async function nameForMember(id, members){
+  const m=(members||[]).find(x=>x.id===id);
+  return m?m.name:'Unassigned';
+}
+
+async function renderTasks(){
+  const tasks=await api('GET',`/projects/${P}/tasks`);
+  let team={members:[]};try{team=await api('GET',`/projects/${P}/team`);}catch(e){}
+  const members=(team.members||[]).filter(m=>m.status!=='invited');
+  const meId=U&&U.id;
+  const myM=members.find(m=>(m.user_id||m.id)===meId);
+  const myMid=myM?myM.id:null;
+  const isLeader=myM&&myM.role==='leader';
+  const isCo=myM&&myM.role==='co_leader';
+  const cols=[['proposed','Proposed'],['planned','Planned'],['in_progress','In progress'],['in_review','In review'],['done','Done']];
+  const cards=cols.map(([k,label])=>{
+    const list=tasks.filter(t=>t.status===k);
+    return `<div class="col"><h3>${label}</h3>${list.map(t=>{
+      let btns='';
+      const mine=myMid&&t.assignee_id===myMid;
+      const rev=myMid&&t.reviewer_id===myMid;
+      const confirmed=(t.confirmed_by||[]).map(Number).includes(myMid);
+      if(k==='proposed'&&(isLeader||isCo)) btns+=`<button class="p" data-a="confirm:${t.id}">Confirm</button>`;
+      if((k==='proposed'||k==='planned')&&(isLeader||isCo)) btns+=`<button data-a="edit:${t.id}">Edit</button><button class="danger" data-a="del:${t.id}">Remove</button>`;
+      if(k==='planned'&&mine) btns+=`<button class="p" data-a="start:${t.id}">Start</button>`;
+      if(k==='in_progress'&&mine) btns+=`<button data-a="log:${t.id}">Log work</button><button class="p" data-a="submit:${t.id}">Submit</button>`;
+      if(k==='in_review'&&(rev||(!t.reviewer_id&&(isLeader||isCo)))) btns+=`<button class="p" data-a="appr:${t.id}">Approve</button><button data-a="rejt:${t.id}">Request changes</button>`;
+      if(k==='in_review'&&mine) btns+=`<button data-a="back:${t.id}">Edit work</button>`;
+      const an=members.find(m=>m.id===t.assignee_id)?.name||'Unassigned';
+      const rn=t.reviewer_id?(members.find(m=>m.id===t.reviewer_id)?.name||'—'):'no reviewer yet';
+      return `<div class="t" data-tid="${t.id}"><b>${esc(t.title)} · ${t.weight} pts</b><span class="m">${esc(an)} → ${esc(rn)}</span>${btns}</div>`;
+    }).join('')||'<span class="m">None</span>'}</div>`;
+  }).join('');
+  const mineRev=(tasks||[]).filter(x=>x.status==='in_review'&&x.reviewer_id===myMid);
+  const waiting=(tasks||[]).filter(x=>x.status==='in_review'&&x.assignee_id===myMid&&x.reviewer_id&&x.reviewer_id!==myMid);
+  const noRev=(tasks||[]).filter(x=>x.status==='in_review'&&!x.reviewer_id&&(isLeader||isCo));
+  let reviewSpace=`<div class="card" style="margin-top:14px"><h3 style="margin:0">Review space</h3><p class="m">No reviews waiting right now.</p></div>`;
+  const row=(x)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(x.title)}</b><span class="m">${x.weight} pts</span><span class="spacer"></span>${x.assignee_id===myMid?`<button data-a="back:${x.id}">Edit work</button>`:`<button class="p" data-a="appr:${x.id}">Approve</button><button data-a="rejt:${x.id}">Request changes</button>`}</div>`;
+  if(mineRev.length||waiting.length||noRev.length){
+    reviewSpace=`<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Review space</h3>
+      ${mineRev.length?`<h4>Upcoming reviews for me</h4>${mineRev.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(x.title)}</b><span class="spacer"></span><button class="p" data-a="appr:${x.id}">Approve</button><button data-a="rejt:${x.id}">Request changes</button></div>`).join('')}`:''}
+      ${waiting.length?`<h4>Waiting for review</h4>${waiting.map(x=>`<div class="row"><b>${esc(x.title)}</b><span class="m">Waiting for reviewer</span><span class="spacer"></span><button data-a="back:${x.id}">Edit work</button></div>`).join('')}`:''}
+      ${noRev.length?`<h4>No reviewer set</h4>${noRev.map(row).join('')}`:''}
+    </div>`;
+  }
+  const proposed=(tasks||[]).filter(x=>x.status==='proposed');
+  const suggBox=(isLeader||isCo) && proposed.length ? `<div class="card" style="margin-bottom:14px">
+    <div class="row"><h2 style="margin:0">Suggestions from the team</h2><span class="spacer"></span><span class="m">${proposed.length} waiting</span></div>
+    ${proposed.map(x=>{
+      const an=members.find(m=>m.id===x.assignee_id)?.name||'Unassigned';
+      return `<div class="row" style="padding:10px 0;border-bottom:1px solid #eee">
+        <b style="flex:1">${esc(x.title)}</b><span class="m">${x.weight} pts</span>
+        <span class="m">for ${esc(an)}</span>
+        <button class="p" data-a="confirm:${x.id}">Confirm</button>
+        <button data-a="edit:${x.id}">Edit</button>
+        <button class="danger" data-a="del:${x.id}">Remove</button>
+      </div>`;
+    }).join('')}
+  </div>` : '';
+  return `<div class="card" style="margin-bottom:14px"><div class="row"><h2 style="margin:0">Tasks</h2><span class="spacer"></span><button class="p" id="new-task">${(isLeader||isCo)?'New task':'Suggest task'}</button></div></div>${suggBox}<div class="cols">${cards}</div>${reviewSpace}`;
+}
+
+async function renderTeam(){
+  const [t,me]=await Promise.all([api('GET',`/projects/${P}/team`),api('GET','/me')]);
+  const members=t.members||[];
+  let code='';try{const _t=await api('GET',`/projects/${P}/team`);code=_t.join_code||'';}catch(e){}
+  const isLeader=members.some(m=>(m.user_id||m.id)===me.id&&m.role==='leader');
+  const rows=members.map(m=>{
+    const role=m.role||'member';
+    const badge=`<span class="fs-badge ${esc(role)}">${role==='co_leader'?'co-leader':esc(role)}</span>`;
+    let actions='';
+    if(isLeader&&m.status!=='invited'){
+      if(role==='leader') actions+=`<button data-fs-demote="${m.id}">Make member</button>`;
+      else actions+=`<button class="p" data-fs-leader="${m.id}">Make leader</button>`;
+      if((m.user_id||m.id)!==me.id) actions+=`<button class="danger" data-fs-remove="${m.id}">Remove</button>`;
+    }
+    if((m.user_id||m.id)===me.id&&role==='leader')actions+=`<span class="m">You are the leader</span>`;
+    const hours=isLeader?`<span class="team-edit"><input type="number" min="1" max="40" value="${Math.round(m.capacity||10)}" data-cap="${m.user_id||m.id}"><span class="m">h/wk</span><button data-save-cap="${m.user_id||m.id}">Save</button></span>`:`<span class="m">${m.capacity} h/wk</span>`;
+    return `<div class="fs-team-row"><b>${esc(m.name)}</b>${badge}<span class="spacer"></span>${hours}${actions}</div>`;
+  }).join('');
+  const invite=isLeader?`<div class="fs-team-row"><input id="inv-email" placeholder="teammate@example.com"><button class="p" id="inv-btn">Add</button></div>`:'';
+  const canLeave=true;
+  const codeBox=`<div class="team-code"><span>Team code</span><b>${esc(code||'—')}</b><button type="button" class="copy-code">Copy</button><span class="m">Others can join with this code</span></div>`;
+  return `<div class="card"><div class="row"><h2 style="margin-top:0">Team <span class="m">${members.length} people</span></h2><span class="spacer"></span></div>${codeBox}${rows}${invite}<div class="fs-team-row"><span class="spacer"></span>${canLeave?'<button data-fs-leave="1">Leave team</button>':''}${isLeader?'<button class="danger" id="del-group">Delete group</button>':''}</div></div>`;
+}
+
+async function renderReview(){
+  const [tasks,team]=await Promise.all([api('GET',`/projects/${P}/tasks`).catch(()=>[]),api('GET',`/projects/${P}/team`).catch(()=>({members:[]}))]);
+  const members=(team.members||[]).filter(m=>m.status!=='invited');
+  const proposed=(tasks||[]).filter(x=>x.status==='proposed');
+  const rows=proposed.map(x=>{
+    const an=members.find(m=>m.id===x.assignee_id)?.name||'Unassigned';
+    return `<div class="row" style="padding:10px 0;border-bottom:1px solid #eee">
+      <b style="flex:1">${esc(x.title)}</b><span class="m">${x.weight} pts</span>
+      <span class="m">for ${esc(an)}</span>
+      <button class="p" data-a="confirm:${x.id}">Confirm</button>
+      <button data-a="edit:${x.id}">Edit</button>
+      <button class="danger" data-a="del:${x.id}">Remove</button>
+    </div>`;
+  }).join('');
+  return `<div class="card"><h2 style="margin-top:0">Review suggestions <span class="m">${proposed.length} waiting</span></h2>
+    ${rows||'<p class="m">No suggestions to review right now.</p>'}</div>`;
+}
+
+async function renderReviewSpace(tasks,members,myMid,isLeader){
+  const mineRev=(tasks||[]).filter(x=>x.status==='in_review'&&x.reviewer_id===myMid);
+  const waiting=(tasks||[]).filter(x=>x.status==='in_review'&&x.assignee_id===myMid&&x.reviewer_id&&x.reviewer_id!==myMid);
+  const noRev=(tasks||[]).filter(x=>x.status==='in_review'&&!x.reviewer_id&&isLeader);
+  if(!mineRev.length && !waiting.length && !noRev.length){
+    return `<div class="card" style="margin-top:14px"><h3 style="margin:0">Review space</h3><p class="m">No reviews waiting right now.</p></div>`;
+  }
+  const rows=(list,action)=>list.map(x=>{
+    const an=members.find(m=>m.id===x.assignee_id)?.name||'Unassigned';
+    const rn=members.find(m=>m.id===x.reviewer_id)?.name||'—';
+    return `<div class="row" style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(x.title)}</b><span class="m">${x.weight} pts · ${esc(an)} → ${esc(rn)}</span><span class="spacer"></span>${action(x)}</div>`;
+  }).join('');
+  return `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Review space</h3>
+    ${mineRev.length?`<h4>Upcoming reviews for me</h4>${rows(mineRev,x=>`<button class="p" data-a="appr:${x.id}">Approve</button><button data-a="rejt:${x.id}">Request changes</button>`)}`:''}
+    ${waiting.length?`<h4>Waiting for review</h4>${rows(waiting,x=>`<span class="m">Waiting for ${esc(members.find(m=>m.id===x.reviewer_id)?.name||'reviewer')}</span>`)}`:''}
+    ${noRev.length?`<h4>No reviewer set</h4>${rows(noRev,x=>`<button class="p" data-a="appr:${x.id}">Approve</button><button data-a="rejt:${x.id}">Request changes</button>`)}`:''}
+  </div>`;
+}
+
+async function renderRatings(){
+  let team={members:[]};try{team=await api('GET',`/projects/${P}/team`);}catch(e){}
+  const members=(team.members||[]).filter(m=>m.status!=='invited');
+  const me=U&&U.id;
+  const myM=members.find(m=>(m.user_id||m.id)===me);
+  const isLeader=myM&&(myM.role==='leader'||myM.role==='co_leader');
+  const opts=members.filter(m=>(m.user_id||m.id)!==me).map(m=>`<option value="${m.user_id||m.id}">${esc(m.name)}</option>`).join('');
+  let rid=null;try{rid=(await api('GET',`/projects/${P}/ratings/open-round`)).id;}catch(e){}
+  return `<div class="card"><h2 style="margin-top:0">Peer ratings</h2>
+    <p class="m">Anonymous to teammates. Only the leader sees outliers.</p>
+    ${isLeader?`<div class="row" style="margin:10px 0"><button class="p" id="rat-open">Open rating round</button></div>`:'<p class="m">Only the team leader can open a rating round.</p>'}
+    ${rid?`<div class="row"><select id="rat-who">${opts}</select><select id="rat-score">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select><button id="rat-send">Send rating</button></div>`:'<p class="m">No open rating round yet.</p>'}
+    <div id="rat-out" class="fs-check" style="margin-top:12px"></div>
+    <div id="rat-mine" class="m" style="margin-top:10px"></div>
+  </div>`;
+}
+
+
+async function loadRatingExtras(){
+  try{
+    const mine=document.getElementById('rat-mine');
+    if(mine){
+      const list=await api('GET',`/projects/${P}/ratings/mine`).catch(()=>[]);
+      mine.innerHTML=(list||[]).length?`<b>Your recent ratings</b>`+(list||[]).map(x=>`<div>${esc(x.ratee_name||'Member')} — ${x.score}/10</div>`).join(''):'<span class="m">You have not rated anyone yet.</span>';
+    }
+    const out=document.getElementById('rat-out');
+    if(out){
+      const o=await api('GET',`/projects/${P}/ratings/outliers`).catch(()=>({outliers:[]}));
+      let names={};try{const t=await api('GET',`/projects/${P}/team`);(t.members||[]).forEach(m=>{names[m.user_id||m.id]=m.name;});}catch(e){}
+      out.innerHTML=(o.outliers||[]).length?`<b>Outlier patterns</b>`+(o.outliers||[]).map(x=>`<div>${esc(names[x.user_id]||('Member '+x.user_id))}: avg ${x.average} over ${x.count} ratings</div>`).join(''):'';
+    }
+  }catch(e){}
+}
+
+async function renderGroup(){
+  const [tasks,team,fair]=await Promise.all([api('GET',`/projects/${P}/tasks`).catch(()=>[]),api('GET',`/projects/${P}/team`).catch(()=>({members:[]})),api('GET',`/projects/${P}/fairness`).catch(()=>({shares:[]}))]);
+  const shares={};(fair.shares||[]).forEach(x=>shares[x.member_id]=x);
+  const noTasks=(tasks||[]).length===0;
+  const cards=(team.members||[]).filter(m=>m.status!=='invited').map(m=>{
+    const mine=(tasks||[]).filter(t=>t.assignee_id===m.id);
+    const sh=shares[m.id]||{share:0,gap:0};
+    const pct=Math.min(100,Math.max(0,Number(sh.actual_share||0)));
+    const gapPts=Number(sh.gap||0);
+    const cls=Math.abs(gapPts)>=20?'bad':Math.abs(gapPts)>=10?'warn':'ok';
+    const label=noTasks?'No tasks yet':(Math.abs(gapPts)<0.05?'On fair share':(gapPts>0?'+':'')+gapPts.toFixed(1)+' pts');
+    return `<div class="fs-person" data-expand><h4 style="margin:0 0 6px">${esc(m.name)} ${m.role==='leader'?'<span class="fs-badge leader">leader</span>':''}</h4><div class="m">${mine.length} task${mine.length===1?'':'s'} · share ${pct.toFixed(1)}%</div><div class="fs-bar"><i style="width:${pct}%"></i></div><div class="fs-gap ${noTasks?'ok':cls}">${label}</div><div class="fs-expand"><div style="margin-top:8px">${mine.map(t=>`<div class="row"><span>${esc(t.title)}</span><span class="spacer"></span><span class="m">${t.status}</span></div>`).join('')||'<span class="m">No tasks yet</span>'}</div></div></div>`;
+  }).join('');
+  return `<div class="card"><h2 style="margin-top:0">Group work</h2><div class="fs-group">${cards}</div></div>`;
+}
+
+async function renderDev(){
+  const d=await api('GET','/dev/overview');
+  return `<div class="card"><h2 style="margin-top:0">Developer view</h2>
+    <p class="m">${d.users.length} users · ${d.projects.length} projects · ${d.tasks.length} tasks · ${d.evidence_count} evidence files</p>
+    <h3>Users</h3>${d.users.map(u=>`<div class="row"><b>${esc(u.name)}</b><span class="m">${esc(u.email)}</span></div>`).join('')}
+    <h3>Projects</h3>${d.projects.map(p=>`<div class="row"><b>${esc(p.title)}</b><span class="m">${esc(p.status||'')}</span></div>`).join('')}
+    <h3>Memberships</h3>${d.memberships.map(m=>`<div class="row"><span>team ${m.team_id}</span><span>user ${m.user_id}</span><span class="fs-badge ${esc(m.role)}">${esc(m.role)}</span><span class="m">${esc(m.status)}</span></div>`).join('')}
+    <h3>Tasks</h3>${d.tasks.map(t=>`<div class="row"><b>${esc(t.title)}</b><span class="m">${t.weight} pts · ${esc(t.status)}</span></div>`).join('')}
+  </div>`;
+}
+
+async function renderStory(){
+  return `<div class="card"><h2 style="margin-top:0">Story</h2>
+    <p class="m">This plays the FairShare story with real API calls: create group, invite members, propose tasks, confirm, alert, rebalance, evidence, review, lock.</p>
+    <button class="p" id="story-run">Run the story</button>
+    <div id="story-log" style="margin-top:14px" class="m"></div>
+  </div>`;
+}
+
+async function renderSideGroups(){
+  const box=document.getElementById('side-groups');if(!box)return;
+  let gs=[];try{gs=(await api('GET','/me/groups')).groups||[];}catch(e){}
+  if(!gs.length){try{let ps=await api('GET','/projects');if(!Array.isArray(ps))ps=ps.projects||ps.items||[];gs=ps.map(x=>({project_id:x.id,title:x.title,role:'member'}));}catch(e){}}
+  if(!gs.length){box.innerHTML='<span class="m">No groups yet</span>';return;}
+  let me=null;try{me=await api('GET','/me');}catch(e){}
+  for(const g of gs){try{const t=await api('GET',`/projects/${g.project_id}/team`);const m=(t.members||[]).find(x=>me&&x.id===me.id);if(m&&m.role)g.role=m.role;}catch(e){}}
+  box.innerHTML=gs.map(g=>`<div class="side-group ${g.project_id===P?'on':''}" data-gid="${g.project_id}"><b>${esc(g.title)}</b><span class="fs-badge ${esc(g.role||'member')}">${esc((g.role||'member').replace('_',' '))}</span></div>`).join('');
+}
+
+document.addEventListener('click',async e=>{
+  const tbtn=e.target.closest('[data-tab]');
+  if(tbtn){tab=tbtn.dataset.tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===tbtn));await safeDraw();return;}
+  if(e.target.closest('#side-create')){openCreateGroup();return;}
+  const g=e.target.closest('.side-group');
+  if(g){P=+g.dataset.gid;const _s=document.getElementById('proj');if(_s)_s.value=P;localStorage.setItem('fs_last_'+(U&&U.id||'u'),String(P));await safeSide();await safeDraw();return;}
+  if(e.target.closest('#side-join-btn')){
+    const code=(document.getElementById('side-code')?.value||'').trim().toUpperCase();
+    if(code.length<4){toast('Please write the full team code.');return;}
+    try{const r=await api('POST','/teams/join',{code});P=r.project_id;toast(r.message||'You joined the team.');await loadProjects();}catch(err){toast(err.message||'Could not join');}
+    return;
+  }
+  if(e.target.closest('#side-fold')){
+    const app=document.getElementById('app');app.classList.toggle('folded');
+    const b=document.getElementById('side-fold');if(b)b.textContent=app.classList.contains('folded')?'›':'‹';
+    return;
+  }
+  const saveCap=e.target.closest('[data-save-cap]');
+  if(saveCap){
+    const uid=+saveCap.dataset.saveCap;const inp=document.querySelector(`[data-cap="${uid}"]`);const val=parseFloat(inp&&inp.value||'0');
+    if(!(val>=1&&val<=40)){toast('Hours must be between 1 and 40.');return;}
+    try{await api('PATCH',`/projects/${P}/team/members/${uid}/capacity`,{capacity:val});toast('Hours updated');await safeDraw();}catch(err){toast(err.message||'Could not update hours');}
+    return;
+  }
+  const inv=e.target.closest('#inv-btn');
+  if(inv){const email=document.querySelector('#inv-email').value.trim().toLowerCase();if(!email.includes('@')){toast('Please write a valid email');return;}try{await api('POST',`/projects/${P}/team/invite`,{email});toast('Invitation sent');await safeDraw();}catch(err){toast(err.message||'Could not invite');}return;}
+  const acc=e.target.closest('[data-fs-accept]');if(acc){try{await api('POST',`/projects/${P}/team/accept`,{});toast('You joined');await safeDraw();}catch(err){toast(err.message||'Could not accept');}return;}
+  const dec=e.target.closest('[data-fs-decline]');if(dec){try{await api('POST',`/projects/${P}/team/decline`,{});toast('Declined');await safeDraw();}catch(err){toast(err.message||'Could not decline');}return;}
+  const co=e.target.closest('[data-fs-coleader]');if(co){try{await api('POST',`/projects/${P}/team/coleader`,{user_id:+co.dataset.fsColeader});toast('Co-leader added');await safeDraw();}catch(err){toast(err.message||'Could not add co-leader');}return;}
+  const dm=e.target.closest('[data-fs-demote]');
+  if(dm){try{await api('POST',`/projects/${P}/team/demote`,{user_id:+dm.dataset.fsDemote});toast('Leader changed to member.');await safeDraw();}catch(err){toast(err.message||'Could not change to member');}return;}
+  const l=e.target.closest('[data-fs-leader]');if(l){try{await api('POST',`/projects/${P}/team/leader`,{user_id:+l.dataset.fsLeader});toast('Leader changed');await safeDraw();}catch(err){toast(err.message||'Could not change leader');}return;}
+  const r=e.target.closest('[data-fs-remove]');if(r){try{await api('DELETE',`/projects/${P}/team/members/${r.dataset.fsRemove}`);toast('Member removed');await safeDraw();}catch(err){toast(err.message||'Could not remove');}return;}
+  const lv=e.target.closest('[data-fs-leave]');
+  if(lv){
+    try{await api('POST',`/projects/${P}/team/leave`,{});toast('You left the team');await loadProjects();}
+    catch(err){toast(err.message||'You are the only leader. Promote someone else first.');}
+    return;
+  }
+  const del=e.target.closest('#del-group');
+  if(del){fsConfirmDelete();return;}
+  const copyBtn=e.target.closest('.copy-code');if(copyBtn){const code=copyBtn.closest('.team-code')?.querySelector('b')?.textContent||'';try{navigator.clipboard.writeText(code);toast('Team code copied.');}catch(err){toast('Copy: '+code);}return;}
+  const plan=e.target.closest('#ov-plan');if(plan){tab='Tasks';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==='Tasks'));await safeDraw();return;}
+  const newTask=e.target.closest('#new-task');if(newTask){try{await openNewTask();}catch(err){toast(err.message||'Could not open the task form');}return;}
+  const join=e.target.closest('#fs-join-btn');if(join){const code=(document.querySelector('#fs-join-code')?.value||'').trim().toUpperCase();try{const r=await api('POST','/teams/join',{code});P=r.project_id;toast(r.message||'You joined');await loadProjects();}catch(err){toast(err.message||'Could not join');}return;}
+  const cg=e.target.closest('#fs-create-group');if(cg){openCreateGroup();return;}
+  const a=e.target.closest('[data-a]');if(a){const [act,id]=a.dataset.a.split(':');try{if(act==='edit'){openEditTask(Number(id));return;}
+      if(act==='del'){fsConfirm('Remove this task?','This task and its work logs will be removed.','Remove task',async()=>{try{await api('DELETE',`/tasks/${id}`);toast('Task removed.');await safeDraw();}catch(e){toast(e.message||'Could not remove the task');}});return;}
+      if(act==='confirm')await api('POST',`/tasks/${id}/confirm`,{});
+      if(act==='log'){openWorkLog(Number(id),'');return;}
+      if(act==='rejt'){openRejectDialog(Number(id));return;}
+      if(act==='back'){try{await api('POST',`/tasks/${id}/reopen`,{});toast('Task is back in progress.');await safeDraw();}catch(e){toast(e.message||'Could not reopen the task');}return;}if(act==='start')await api('POST',`/tasks/${id}/start`,{});if(act==='submit')await api('POST',`/tasks/${id}/submit`,{});if(act==='appr')await api('POST',`/tasks/${id}/review`,{decision:'approved'});await safeDraw();}catch(err){toast(err.message||'Could not do that');}return;}
+  const task=e.target.closest('.t');if(task&&task.dataset.tid){await openTask(task.dataset.tid);return;}
+  const exp=e.target.closest('[data-expand]');if(exp){exp.querySelector('.fs-expand')?.classList.toggle('open');return;}
+});
+
+$('#out').onclick=signOut;
+var _proj=document.querySelector('#proj'); if(_proj) _proj.onchange=e=>{P=+e.target.value;draw();};
+
+async function openTask(taskId){
+  try{
+    const [task,tl]=await Promise.all([api('GET',`/tasks/${taskId}`),api('GET',`/tasks/${taskId}/timeline`).catch(()=>({events:[]}))]);
+    const back=document.createElement('div');back.className='fs-drawer-back';
+    const dr=document.createElement('div');dr.className='fs-drawer';
+    dr.innerHTML=`<div class="fs-drawer-head"><div><div class="m">Task #${task.id}</div><h2 style="margin:0">${esc(task.title)}</h2><span class="m">${esc(task.status)} · ${task.weight} pts</span></div><button class="fs-x">×</button></div><div class="fs-drawer-body"><h3>Timeline</h3>${(tl.events||[]).map(e=>`<div class="fs-event"><div class="dot">•</div><div><b>${esc(e.kind)}</b><div class="m">${esc(e.text||'')}</div></div></div>`).join('')||'<p class="m">No activity yet.</p>'}</div>`;
+    back.onclick=()=>{dr.remove();back.remove();};dr.querySelector('.fs-x').onclick=()=>{dr.remove();back.remove();};
+    document.body.appendChild(back);document.body.appendChild(dr);
+  }catch(e){toast(e.message||'Could not open task');}
+}
+
+(async function(){
+  try{showAuth();fsAuthTab('login');}catch(e){console.error(e)}
+  if(TK){try{await bootUser();}catch(e){console.error('boot error',e);if(String(e.message||'').includes('session ended')){localStorage.removeItem('fs_token');TK=null;showAuth();fsAuthTab('login');}}}
+})();
+
+function fsConfirmDelete(){
+  const wrap=document.createElement('div');wrap.className='fs-backdrop';
+  wrap.innerHTML=`<div class="fs-modal"><div class="fs-head"><h2>Delete this group?</h2><button class="fs-x">×</button></div>
+  <div class="fs-body"><p class="m">This deletes the group and all its tasks, work logs and evidence. It cannot be undone.</p></div>
+  <div class="fs-foot"><button class="fs-btn ghost" id="dc-cancel">Cancel</button><button class="fs-btn primary" id="dc-ok" style="background:#b02a2a">Delete group</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  wrap.querySelector('#dc-cancel').onclick=()=>wrap.remove();
+  wrap.querySelector('#dc-ok').onclick=async()=>{
+    try{await api('DELETE',`/projects/${P}`);wrap.remove();toast('Group deleted.');P=null;localStorage.removeItem('fs_last_'+(U&&U.id||'u'));await loadProjects();await safeSide();await safeDraw();}
+    catch(err){wrap.remove();toast(err.message||'Could not delete the group');}
+  };
+}
+
+async function taskRecommendations(){
+  let team={members:[]},fair={shares:[]},tasks=[];
+  try{team=await api('GET',`/projects/${P}/team`);}catch(e){}
+  try{fair=await api('GET',`/projects/${P}/fairness`);}catch(e){}
+  try{tasks=await api('GET',`/projects/${P}/tasks`);}catch(e){}
+  const shares={};(fair.shares||[]).forEach(x=>shares[x.member_id]=x);
+  const members=(team.members||[]).filter(m=>m.status!=='invited');
+  const caps=members.map(m=>Number(m.capacity||0)).filter(x=>x>0);
+  const avgCap=caps.length?caps.reduce((a,b)=>a+b,0)/caps.length:1;
+  return members.map(m=>{
+    const uid=m.user_id||m.id;
+    const sh=shares[uid]||{share:0,gap:0};
+    let gap=Number(sh.gap||0); if(Math.abs(gap)>1.5) gap=gap/100;
+    const cap=Number(m.capacity||0);
+    const rec=Math.min(100,Math.max(0,(sh.share||0)*100 + (cap/avgCap)*25 - gap*100*0.5));
+    const mine=(tasks||[]).filter(t=>t.assignee_id===id && t.status!=='done');
+    const under=gap<0;
+    const ev=`capacity ${cap} h/wk · ${mine.length} open task${mine.length===1?'':'s'} · gap ${gap>0?'+':''}${gap.toFixed(1)} pts`;
+    return {id:m.id,user_id:m.user_id||m.id,name:m.name,role:m.role||'member',sharePct:Math.round((sh.share||0)*1000)/10,gapPts:Math.round(gap*10)/10,rec:Math.round(rec),cap,openTasks:mine.length,under,ev};
+  }).sort((a,b)=>a.gapPts-b.gapPts);
+}
+
+async function openNewTask(){
+  let team={members:[]};try{team=await api('GET',`/projects/${P}/team`);}catch(e){}
+  const members=(team.members||[]).filter(m=>m.status!=='invited');
+  const meId=U&&U.id;
+  const myM=members.find(m=>(m.user_id||m.id)===meId);
+  const isLeader=myM&&myM.role==='leader';
+  const isCo=myM&&myM.role==='co_leader';
+  const opts=members.map(m=>{const id=m.id;return `<option value="${id}">${esc(m.name)}${m.role==='leader'?' (leader)':m.role==='co_leader'?' (co-leader)':''}</option>`;}).join('');
+
+  const wrap=document.createElement('div');wrap.className='fs-backdrop fs-backdrop-slow';
+  wrap.innerHTML=`<div class="fs-modal fs-modal-slow">
+    <div class="fs-head"><h2>${(isLeader||isCo)?'New task':'Suggest a task'}</h2><button class="fs-x">×</button></div>
+    <div class="fs-body">
+      <label class="fs-field"><span>Title</span><input id="nt-title" placeholder="Example: Research"></label>
+      <label class="fs-field"><span>Weight (points)</span><input id="nt-weight" type="number" min="1" max="100" value="10"></label>
+      <label class="fs-field"><span>Assignee</span><select id="nt-assignee">${opts}</select></label>
+      ${(isLeader||isCo)?`<label class="fs-field"><span>Reviewer (optional)</span><select id="nt-reviewer"><option value="">No reviewer yet</option>${opts}</select></label>`:''}
+      <div class="fs-err" id="nt-err" hidden></div>
+    </div>
+    <div class="fs-foot">
+      <button class="fs-btn ghost" id="nt-cancel">Cancel</button>
+      <button class="fs-btn primary" id="nt-ok">${(isLeader||isCo)?'Create task':'Send suggestion'}</button>
+    </div></div>`;
+  document.body.appendChild(wrap);
+  const q=x=>wrap.querySelector(x);
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  q('#nt-cancel').onclick=()=>wrap.remove();
+  q('#nt-title').focus();
+  q('#nt-ok').onclick=async()=>{
+    const err=q('#nt-err');
+    const title=q('#nt-title').value.trim();
+    const weight=parseInt(q('#nt-weight').value||'0',10);
+    const assignee=parseInt(q('#nt-assignee').value||'0',10);
+    const reviewer=(isLeader||isCo)&&q('#nt-reviewer')&&q('#nt-reviewer').value?parseInt(q('#nt-reviewer').value,10):null;
+    if(!title){err.textContent='Please write a task title.';err.hidden=false;return;}
+    if(!(weight>0)){err.textContent='Please write a weight greater than zero.';err.hidden=false;return;}
+    try{
+      await api('POST',`/projects/${P}/tasks`,{title,weight,assignee_id:assignee||null,reviewer_id:reviewer});
+      wrap.remove();
+      toast((isLeader||isCo)?'Task created.':'Suggestion sent.');
+      await safeDraw();
+    }catch(e){err.textContent=e.message||'Could not save the task.';err.hidden=false;}
+  };
+}
+
+
+async function openEditTask(taskId){
+  let task={};try{task=await api('GET',`/tasks/${taskId}`);}catch(e){}
+  let team={members:[]};try{team=await api('GET',`/projects/${P}/team`);}catch(e){}
+  const members=(team.members||[]).filter(m=>m.status!=='invited');
+  const opts=members.map(m=>{const id=m.id;return `<option value="${id}" ${task.assignee_id===id?'selected':''}>${esc(m.name)}${m.role==='leader'?' (leader)':''}</option>`;}).join('');
+  const ropts='<option value="" '+(task.reviewer_id?'':'selected')+'>No reviewer yet</option>'+members.map(m=>{const id=m.id;return `<option value="${id}" ${task.reviewer_id===id?'selected':''}>${esc(m.name)}</option>`;}).join('');
+  const wrap=document.createElement('div');wrap.className='fs-backdrop fs-backdrop-slow';
+  wrap.innerHTML=`<div class="fs-modal fs-modal-slow"><div class="fs-head"><h2>Edit task</h2><button class="fs-x">×</button></div>
+  <div class="fs-body">
+    <label class="fs-field"><span>Title</span><input id="et-title" value="${esc(task.title||'')}"></label>
+    <label class="fs-field"><span>Weight</span><input id="et-weight" type="number" min="1" max="100" value="${task.weight||10}"></label>
+    <label class="fs-field"><span>Assignee</span><select id="et-assignee">${opts}</select></label>
+    <label class="fs-field"><span>Reviewer</span><select id="et-reviewer">${ropts}</select></label>
+    <div class="fs-err" id="et-err" hidden></div>
+  </div>
+  <div class="fs-foot"><button class="fs-btn ghost" id="et-cancel">Cancel</button><button class="fs-btn primary" id="et-ok">Save</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  wrap.querySelector('#et-cancel').onclick=()=>wrap.remove();
+  wrap.querySelector('#et-ok').onclick=async()=>{
+    const err=wrap.querySelector('#et-err');
+    const title=wrap.querySelector('#et-title').value.trim();
+    const weight=parseInt(wrap.querySelector('#et-weight').value||'0',10);
+    const assignee=parseInt(wrap.querySelector('#et-assignee').value||'0',10);
+    const rv=wrap.querySelector('#et-reviewer').value; const reviewer=rv?parseInt(rv,10):null;
+    if(!title){err.textContent='Please write a title.';err.hidden=false;return;}
+    if(!(weight>0)){err.textContent='Please write a weight greater than zero.';err.hidden=false;return;}
+    if(reviewer!==null && reviewer===assignee){err.textContent='The reviewer must be a different person.';err.hidden=false;return;}
+    try{await api('PATCH',`/tasks/${taskId}`,{title,weight,assignee_id:assignee,reviewer_id:reviewer,reason:'edited by leader',version:task.version});wrap.remove();toast('Task updated.');await safeDraw();}
+    catch(e){err.textContent=e.message||'Could not update the task.';err.hidden=false;}
+  };
+}
+
+function fsConfirm(title, text, okLabel, onOk){
+  const wrap=document.createElement('div');wrap.className='fs-backdrop fs-backdrop-slow';
+  wrap.innerHTML=`<div class="fs-modal fs-modal-slow"><div class="fs-head"><h2>${esc(title)}</h2><button class="fs-x">×</button></div>
+  <div class="fs-body"><p class="m">${esc(text)}</p></div>
+  <div class="fs-foot"><button class="fs-btn ghost" id="fc-cancel">Cancel</button><button class="fs-btn primary" id="fc-ok" style="background:#b02a2a">${esc(okLabel)}</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  wrap.querySelector('#fc-cancel').onclick=()=>wrap.remove();
+  wrap.querySelector('#fc-ok').onclick=async()=>{wrap.remove();await onOk();};
+}
+
+/* ---------- work log modal ---------- */
+let WL=null;
+function openWorkLog(taskId,title){
+  WL={taskId,title:title||'',files:[],extras:[],busy:false};
+  const wrap=document.createElement('div');wrap.className='fs-backdrop';
+  wrap.innerHTML=`<div class="fs-modal"><div class="fs-head"><div><h2>Log work</h2><p class="m" id="wl-task" style="margin:2px 0 0"></p></div><button class="fs-x">×</button></div>
+  <div class="fs-body">
+    <div id="wl-existing"></div>
+    <label class="fs-field"><span>What did you do?</span><textarea id="wl-desc" rows="4" placeholder="Example: Built the login form."></textarea></label>
+    <div class="row"><label class="fs-field" style="flex:1"><span>Date</span><input id="wl-date" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+    <label class="fs-field" style="flex:1"><span>Hours</span><input id="wl-hours" type="number" min="0.1" max="24" step="0.1" value="1"></label></div>
+    <div style="font-weight:600;font-size:14px;margin:6px 0">Evidence <span class="m">add at least one</span></div>
+    <div id="wl-drop" class="fs-drop"><b>Drag files here</b> or <button type="button" class="fs-linkbtn" id="wl-pick">choose files</button><div class="m">Images, PDF, Word, Excel, PowerPoint, text, CSV, ZIP — up to 20 MB each.</div><input id="wl-file" type="file" multiple hidden></div>
+    <div id="wl-ev" class="fs-evidence"></div>
+    <div class="row" style="margin-top:8px"><input id="wl-link" type="url" placeholder="Paste a link (https://...)"><button type="button" id="wl-addlink">Add link</button></div>
+    <div class="row" style="margin-top:8px"><input id="wl-note" placeholder="Short note"><button type="button" id="wl-addnote">Add note</button></div>
+    <div class="fs-err" id="wl-err" hidden></div>
+    <div class="fs-check" id="wl-check"></div>
+  </div>
+  <div class="fs-foot"><button class="fs-btn ghost" id="wl-cancel">Cancel</button><button class="fs-btn" id="wl-save">Save log</button><button class="fs-btn primary" id="wl-submit">Save and submit for review</button></div></div>`;
+  document.body.appendChild(wrap);
+  const q=s=>wrap.querySelector(s);
+  if(title)q('#wl-task').textContent='Task: '+title;
+  const drop=q('#wl-drop'),fi=q('#wl-file');
+  drop.onclick=e=>{if(e.target.id!=='wl-pick')fi.click();};
+  q('#wl-pick').onclick=e=>{e.stopPropagation();fi.click();};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addWLFiles(e.dataTransfer.files,wrap);};
+  fi.onchange=()=>{addWLFiles(fi.files,wrap);fi.value='';};
+  q('#wl-addlink').onclick=()=>{const el=q('#wl-link'),v=el.value.trim();if(!/^https?:\/\//i.test(v)){wlErr(wrap,'Please paste a full link.');return;}WL.extras.push({kind:'link',url:v,text:''});el.value='';renderWLEv(wrap);};
+  q('#wl-addnote').onclick=()=>{const el=q('#wl-note'),v=el.value.trim();if(!v){wlErr(wrap,'Please write the note first.');return;}WL.extras.push({kind:'note',text:v});el.value='';renderWLEv(wrap);};
+  ['#wl-desc','#wl-date','#wl-hours'].forEach(s=>q(s).addEventListener('input',()=>wlCheck(wrap)));
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  q('#wl-cancel').onclick=()=>wrap.remove();
+  q('#wl-save').onclick=()=>saveWL(wrap,false);
+  q('#wl-submit').onclick=()=>saveWL(wrap,true);
+  renderWLEv(wrap);
+  loadWorkLogs(wrap);
+}
+
+async function loadWorkLogs(wrap){
+  const box=wrap.querySelector('#wl-existing');
+  if(!box) return;
+  let logs=[]; try{logs=await api('GET',`/tasks/${WL.taskId}/work-logs`);}catch(e){}
+  if(!logs.length){box.innerHTML='';return;}
+  box.innerHTML=`<h4 style="margin:0 0 6px">Your logged work</h4>`+logs.map(w=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #eee">
+    <span style="flex:1"><b>${esc(w.description||'Work')}</b><span class="m"> · ${esc(w.date||'')} · ${w.hours||0}h${w.evidence_type?' · '+esc(w.evidence_type)+': '+esc(w.evidence_ref||''):''}${(w.file_ids||[]).length?' · '+(w.file_ids||[]).length+' file(s)':''}</span></span>
+    <button type="button" data-wl-edit="${w.id}">Edit</button>
+  </div>`).join('');
+  for(const b of box.querySelectorAll('[data-wl-edit]')){
+    b.onclick=()=>{
+      const w=logs.find(x=>String(x.id)===b.dataset.wlEdit);
+      if(!w) return;
+      wrap.querySelector('#wl-desc').value=w.description||'';
+      wrap.querySelector('#wl-date').value=(w.date||'').slice(0,10);
+      wrap.querySelector('#wl-hours').value=w.hours||1;
+      WL.editId=w.id;
+      if(w.evidence_type==='link' && w.evidence_ref) WL.extras=[{kind:'link',url:w.evidence_ref,text:''}];
+      else if(w.evidence_type==='note' && w.evidence_ref) WL.extras=[{kind:'note',text:w.evidence_ref}];
+      WL.files=[];WL.existingFiles=(w.file_ids||[]).length;
+      renderWLEv(wrap);
+      wrap.querySelector('#wl-save').textContent='Save changes';
+      wlCheck(wrap);
+    };
+  }
+}
+function wlErr(wrap,msg){const el=wrap.querySelector('#wl-err');if(el){el.textContent=msg;el.hidden=false;}}
+function addWLFiles(list,wrap){const ok=/\.(png|jpe?g|gif|webp|pdf|docx?|xlsx?|pptx?|txt|csv|zip)$/i;for(const f of list){if(!ok.test(f.name)){wlErr(wrap,'That file type is not allowed.');continue;}if(f.size>20*1024*1024){wlErr(wrap,'“'+f.name+'” is larger than 20 MB.');continue;}WL.files.push(f);}renderWLEv(wrap);}
+function renderWLEv(wrap){const box=wrap.querySelector('#wl-ev');if(!box)return;box.innerHTML='';WL.files.forEach((f,i)=>{const d=document.createElement('div');d.className='fs-ev';d.innerHTML=`<span>📎</span><span style="flex:1">${esc(f.name)}</span>`;const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{WL.files.splice(i,1);renderWLEv(wrap);};d.appendChild(b);box.appendChild(d);});WL.extras.forEach((x,i)=>{const d=document.createElement('div');d.className='fs-ev';d.innerHTML=x.kind==='link'?`<span>🔗</span><input value="${esc(x.url)}">`:`<span>📝</span><input value="${esc(x.text)}">`;d.querySelector('input').oninput=e=>{if(x.kind==='link')x.url=e.target.value;else x.text=e.target.value;};const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{WL.extras.splice(i,1);renderWLEv(wrap);};d.appendChild(b);box.appendChild(d);});wlCheck(wrap);}
+function wlCheck(wrap){const el=wrap.querySelector('#wl-check');if(!el)return;const desc=wrap.querySelector('#wl-desc').value.trim();const date=wrap.querySelector('#wl-date').value;const hours=parseFloat(wrap.querySelector('#wl-hours').value||'0');const ev=WL.files.length+WL.extras.filter(x=>(x.kind==='link'?x.url:x.text).trim()).length;const ok=(b,t)=>`<div class="${b?'ok':'warn'}">${b?'✅':'⬜'} ${t}</div>`;el.innerHTML=ok(desc.length>0,'Description is written')+ok(!!date,'Date is set')+ok(ev>0,'At least one evidence item')+ok(hours>0&&hours<=24,'Hours look right');}
+async function saveWL(wrap,alsoSubmit){
+  if(WL.busy)return;
+  const q=s=>wrap.querySelector(s);
+  const desc=q('#wl-desc').value.trim(),date=q('#wl-date').value,hours=parseFloat(q('#wl-hours').value||'0');
+  const err=q('#wl-err');
+  if(!desc){err.textContent='Please write what you did.';err.hidden=false;return;}
+  if(!date){err.textContent='Please choose the date.';err.hidden=false;return;}
+  if(!(hours>0&&hours<=24)){err.textContent='Please write hours between 0.1 and 24.';err.hidden=false;return;}
+  const evCount=WL.files.length+WL.extras.filter(x=>(x.kind==='link'?x.url:x.text).trim()).length;
+  if(evCount===0){err.textContent='Please add at least one evidence item.';err.hidden=false;return;}
+  err.hidden=true;WL.busy=true;
+  const btns=[...wrap.querySelectorAll('.fs-foot button')];btns.forEach(b=>b.disabled=true);
+  try{
+    // pick first link/note as the work log's evidence_type/evidence_ref
+    let etype=null, eref=null;
+    for(const x of WL.extras){
+      if(x.kind==='link' && x.url.trim()){etype='link';eref=x.url.trim();break;}
+      if(x.kind==='note' && x.text.trim()){etype='note';eref=x.text.trim();break;}
+    }
+    const body={date,description:desc,hours};
+    if(etype){body.evidence_type=etype;body.evidence_ref=eref;}
+    const wl=WL.editId?await api('PATCH',`/work-logs/${WL.editId}`,body):await api('POST',`/tasks/${WL.taskId}/work-logs`,body);
+    const wid=wl&&wl.id;
+    if(!wid) throw new Error('The work log was saved but no id was returned.');
+    for(const f of WL.files){
+      const fd=new FormData();fd.append('file',f);
+      const r=await fetch(A+`/work-logs/${wid}/evidence`,{method:'POST',headers:{Authorization:'Bearer '+TK},body:fd});
+      if(!r.ok){let d={};try{d=await r.json();}catch(e){}throw new Error(d.detail||('Could not upload '+f.name));}
+    }
+    if(alsoSubmit)await api('POST',`/tasks/${WL.taskId}/submit`,{});
+    wrap.remove();WL=null;toast(alsoSubmit?'Work saved and submitted for review':'Work log saved');await safeDraw();
+  }catch(e){err.textContent=e.message||'Could not save the work log.';err.hidden=false;}
+  finally{WL.busy=false;btns.forEach(b=>b.disabled=false);}
+}
+
+
+
+
+function openRejectDialog(taskId){
+  const wrap=document.createElement('div');wrap.className='fs-backdrop';
+  wrap.innerHTML=`<div class="fs-modal"><div class="fs-head"><h2>Request changes</h2><button class="fs-x">×</button></div>
+  <div class="fs-body"><p class="m">Tell your teammate what needs to be fixed.</p>
+  <label class="fs-field"><span>Reason</span><textarea id="rj-text" rows="4" placeholder="Example: Add the empty states."></textarea></label>
+  <div class="fs-err" id="rj-err" hidden></div></div>
+  <div class="fs-foot"><button class="fs-btn ghost" id="rj-cancel">Cancel</button><button class="fs-btn primary" id="rj-ok">Request changes</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('.fs-x').onclick=()=>wrap.remove();
+  wrap.querySelector('#rj-cancel').onclick=()=>wrap.remove();
+  wrap.querySelector('#rj-ok').onclick=async()=>{
+    const text=(wrap.querySelector('#rj-text').value||'').trim()||'Redo it';
+    const err=wrap.querySelector('#rj-err');
+    try{await api('POST',`/tasks/${taskId}/review`,{decision:'rejected',comment:text});wrap.remove();toast('Changes requested');await safeDraw();}
+    catch(e){err.textContent=e.message||'Could not send the request.';err.hidden=false;}
+  };
+}
+
+document.addEventListener('click', async e=>{
+  const ro=e.target.closest('#rat-open');
+  if(ro){
+    try{
+      const r=await api('POST',`/projects/${P}/ratings/open`,{});
+      toast('Rating round opened'+(r&&r.id?' (#'+r.id+')':''));
+      await safeDraw();
+    }catch(err){toast(err.message||'Could not open rating round');}
+    return;
+  }
+  const rs=e.target.closest('#rat-send');
+  if(rs){
+    try{
+      let rid=null;
+      try{rid=(await api('GET',`/projects/${P}/ratings/open-round`)).id;}catch(e){}
+      if(!rid){const r=await api('POST',`/projects/${P}/ratings/open`,{});rid=r&&r.id;}
+      if(!rid){toast('Could not open a rating round.');return;}
+      const whoEl=document.querySelector('#rat-who');
+      const scEl=document.querySelector('#rat-score');
+      if(!whoEl||!scEl){toast('Pick a teammate and a score.');return;}
+      await api('POST',`/projects/${P}/ratings/${rid}/rate`,{ratee_id:+whoEl.value,score:+scEl.value});
+      toast('Rating sent.');
+      await loadRatingExtras();
+    }catch(err){toast(err.message||'Could not send rating');}
+    return;
+  }
+});
+
+</script>
+</body>
+</html>
+
+<script>
+document.addEventListener('click', async e=>{
+  const b=e.target.closest('#bell'); if(!b) return;
+  const n=document.getElementById('notes'); if(!n) return;
+  n.classList.toggle('hidden');
+  if(n.classList.contains('hidden')) return;
+  try{
+    const list=await api('GET','/notifications');
+    n.innerHTML=(list||[]).map(x=>`<div style="padding:6px 0;border-bottom:1px solid #eee${x.read?';opacity:.55':''}">${esc(x.message)}</div>`).join('')||'<span class="m">Nothing yet</span>';
+    const cnt=document.getElementById('cnt'); if(cnt) cnt.textContent=(list||[]).filter(x=>!x.read).length;
+    for(const x of list||[]) if(!x.read) await api('POST',`/notifications/${x.id}/read`,{}).catch(()=>0);
+  }catch(err){ n.innerHTML='<span class="m">Could not load notifications.</span>'; }
+});
+
+document.addEventListener('click', async e=>{
+  const ro=e.target.closest('#rat-open');
+  if(ro){
+    try{
+      const r=await api('POST',`/projects/${P}/ratings/open`,{});
+      toast('Rating round opened'+(r&&r.id?' (#'+r.id+')':''));
+      await safeDraw();
+    }catch(err){toast(err.message||'Could not open rating round');}
+    return;
+  }
+  const rs=e.target.closest('#rat-send');
+  if(rs){
+    try{
+      let rid=null;
+      try{rid=(await api('GET',`/projects/${P}/ratings/open-round`)).id;}catch(e){}
+      if(!rid){const r=await api('POST',`/projects/${P}/ratings/open`,{});rid=r&&r.id;}
+      if(!rid){toast('Could not open a rating round.');return;}
+      const whoEl=document.querySelector('#rat-who');
+      const scEl=document.querySelector('#rat-score');
+      if(!whoEl||!scEl){toast('Pick a teammate and a score.');return;}
+      await api('POST',`/projects/${P}/ratings/${rid}/rate`,{ratee_id:+whoEl.value,score:+scEl.value});
+      toast('Rating sent.');
+      await loadRatingExtras();
+    }catch(err){toast(err.message||'Could not send rating');}
+    return;
+  }
+});
+
+</script>
